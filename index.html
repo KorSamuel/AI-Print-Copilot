@@ -531,6 +531,14 @@ body.ut-on #ex,body.ut-on .log .empty .scns,body.ut-on .log .empty .acts,body.ut
 .ut-note .inp{flex:1;min-width:200px;height:28px}
 .ut-note select.inp{flex:0 0 auto;width:auto}
 .ut-box{width:min(720px,100%)}
+#utModal.ut-dim{background:rgba(0,0,0,.94);animation:utdim .6s ease-out}
+@keyframes utdim{from{background:rgba(0,0,0,0)}}
+@media (prefers-reduced-motion:reduce){#utModal.ut-dim{animation:none}}
+#utModal.ut-dim .ut-box{background:transparent;border:0;align-items:center;text-align:center;gap:28px}
+#utModal.ut-dim .ut-box h2{font-size:40px;color:var(--player)}
+.ut-yn{display:flex;gap:16px;justify-content:center}
+.ut-bar .ut-done{min-width:140px;font-size:16px;font-weight:700}
+.ut-yn .key{min-width:160px;min-height:64px;font-size:22px}
 .ut-scn{margin:0;padding:14px 16px;border-left:3px solid var(--command);background:var(--well);font-size:18px;line-height:1.65;color:var(--player)}
 .ut-crit{margin:0;font-size:13px;color:var(--data)}.ut-crit b{color:var(--notice);font-weight:600;margin-right:4px}
 .ut-scale{display:grid;gap:6px}
@@ -2134,7 +2142,7 @@ function utEvt(d){if(!UT||!UT.trial||UT.trial.end)return;UT.trial.ev.push({t:Dat
 function utId(){return UT_ORD[UT.ord][UT.i];}
 function utTask(){return UTT[utId()];}
 function utPids(){var p=[];UT.data.tasks.concat(UT.data.sus).forEach(function(r){if(p.indexOf(r.participant)<0)p.push(r.participant);});return p;}
-function utModal(html){$('utModal').innerHTML='<div class="exp-box ut-box" role="dialog" aria-modal="true" aria-labelledby="utTitle">'+html+'</div>';$('utModal').hidden=false;var f=$('utModal').querySelector('[data-focus]')||$('utModal').querySelector('input:not([type=radio]):not([type=checkbox]),button');if(f)f.focus();}
+function utModal(html,dim){$('utModal').classList.toggle('ut-dim',!!dim);$('utModal').innerHTML='<div class="exp-box ut-box" role="dialog" aria-modal="true" aria-labelledby="utTitle">'+html+'</div>';$('utModal').hidden=false;var f=$('utModal').querySelector('[data-focus]')||$('utModal').querySelector('input:not([type=radio]):not([type=checkbox]),button');if(f)f.focus();}
 function utClose(){$('utModal').hidden=true;}
 function utNote(t){var n=$('utNote');if(n)n.textContent=t;}
 function scale(name,n,lo,hi){var h='<div class="ut-scale" role="radiogroup" aria-label="'+esc(lo+' ~ '+hi)+'" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">';for(var i=1;i<=n;i++)h+='<label><input type="radio" name="'+name+'" value="'+i+'"><span>'+i+'</span></label>';return h+'</div><div class="ut-ends"><span>1 '+esc(lo)+'</span><span>'+n+' '+esc(hi)+'</span></div>';}
@@ -2159,7 +2167,7 @@ function utStart(){
 }
 function utBrief(){
   var t=utTask();
-  utModal('<p class="lbl">'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/4 · '+utId()+'</p><h2 id="utTitle">'+esc(t.title)+'</h2>'+
+  utModal('<p class="lbl">'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · '+utId()+'</p><h2 id="utTitle">'+esc(t.title)+'</h2>'+
     '<p class="note">참여자에게 실물 샘플 전달 후 하단 시나리오 원문 낭독 요망. 샘플: '+esc(t.sample)+'</p>'+
     '<p class="ut-scn">'+esc(t.scenario)+'</p>'+
     '<p class="ut-crit"><b>성공 기준 · 진행자만</b> '+esc(t.crit)+'</p>'+
@@ -2173,8 +2181,8 @@ function utBegin(){
 function utTick(){var c=$('utClock');if(c&&UT.trial&&UT.showClock)c.textContent=mmss(Date.now()-UT.trial.start);}
 function utBar(){
   var b=$('utBar');if(!UT.run){b.hidden=true;b.innerHTML='';return;}b.hidden=false;var tr=UT.trial,t=utTask();
-  var h='<b>UT</b><span>'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/4 · '+esc(t.title)+'</span>';
-  if(tr&&!tr.end){h+='<span class="rec"><i aria-hidden="true"></i>기록 중</span><button type="button" class="key sm ghost" data-ut="clock" aria-pressed="'+UT.showClock+'"><span class="num" id="utClock">'+(UT.showClock?mmss(Date.now()-tr.start):'시간 보기')+'</span></button><button type="button" class="key sm" data-ut="note" aria-expanded="'+UT.noting+'">관찰 메모'+(tr.notes.length?' '+tr.notes.length:'')+'</button><button type="button" class="key sm go" data-ut="end">과제 끝</button>';
+  var h='<b>UT</b><span>'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · '+esc(t.title)+'</span>';
+  if(tr&&!tr.end){h+='<span class="rec"><i aria-hidden="true"></i>기록 중</span><button type="button" class="key sm ghost" data-ut="clock" aria-pressed="'+UT.showClock+'"><span class="num" id="utClock">'+(UT.showClock?mmss(Date.now()-tr.start):'시간 보기')+'</span></button><button type="button" class="key sm" data-ut="note" aria-expanded="'+UT.noting+'">관찰 메모'+(tr.notes.length?' '+tr.notes.length:'')+'</button><button type="button" class="key go ut-done" data-ut="end" data-by="participant">과제 완료</button><button type="button" class="key sm ghost" data-ut="end" data-by="facilitator" title="참여자가 끝내지 못할 때만 사용">진행자 종료</button>';
     if(UT.noting)h+='<div class="ut-note"><select class="inp" id="utSev" aria-label="심각도"><option value="1">'+SEV[1]+'</option><option value="2">'+SEV[2]+'</option><option value="3">'+SEV[3]+'</option></select><input class="inp" id="utNoteText" placeholder="문제점 또는 참여자의 말 (예: \'근거가 어디 있는지 모르겠다\')" aria-label="관찰 메모"><button type="button" class="key sm go" data-ut="notesave">저장</button><button type="button" class="key sm ghost" data-ut="note">닫기</button></div>';}
   else h+='<span class="note">과제 안내 중</span>';
   b.innerHTML=h;if(UT.noting&&$('utNoteText'))$('utNoteText').focus();
@@ -2184,9 +2192,15 @@ function utCounts(tr){var c=function(re){return tr.ev.filter(function(e){return 
   return {requests:c(/^말함/),picks:picks,approves:c(/^승인 후 반영$/),rejects:c(/^거부$/),undos:c(/^되돌리기$/),edits:c(/^제안값 직접 수정/),manual:c(/^설정 직접 조정|^프리셋/)};}
 function utEnd(){
   var tr=UT.trial;if(!tr)return;tr.end=Date.now();UT.noting=false;utBar();
+  utModal('<p class="lbl">과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · 참여자 응답</p><h2 id="utTitle" tabindex="-1" data-focus>해결되셨나요?</h2>'+
+    '<div class="ut-yn"><button type="button" class="key go" data-ut="self" data-v="1">예</button><button type="button" class="key" data-ut="self" data-v="0">아니오</button></div>',true);
+}
+function utResult(){
+  var tr=UT.trial;if(!tr)return;
   var t=utTask(),applied=S.history.length>0,chk=t.check(S.settings),auto=applied&&chk[0],n=utCounts(tr);tr.auto=auto;
-  utModal('<p class="lbl">'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/4 · '+esc(t.title)+' · '+mmss(tr.end-tr.start)+'</p><h2 id="utTitle">과제 결과 · 진행자</h2>'+
+  utModal('<p class="lbl">'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · '+esc(t.title)+' · '+mmss(tr.end-tr.start)+'</p><h2 id="utTitle">과제 결과 · 진행자</h2>'+
     '<div class="ut-auto '+(auto?'ok':'no')+'">자동 판정 참고 · '+esc(applied?chk[1]:'승인 · 반영된 변경 없음')+'</div>'+
+    '<p class="ut-steps">종료 · <b>'+(tr.by==='participant'?'참여자':'진행자')+'</b> · 참여자 응답 · 해결 여부 <b>'+(tr.self==null?'—':tr.self?'예':'아니오')+'</b></p>'+
     '<p class="ut-crit"><b>성공 기준</b> '+esc(t.crit)+'</p>'+
     '<fieldset class="exp-conf"><legend>과업 완료</legend><label><input type="radio" name="utDone" value="1"'+(auto?' checked':'')+'>성공 1</label><label><input type="radio" name="utDone" value="0"'+(auto?'':' checked')+'>실패 0</label><label><input type="checkbox" id="utAssist">진행자 개입 있음</label></fieldset>'+
     '<p class="ut-steps">자동 기록 · 요청 <b>'+n.requests+'</b> · 제안 고름 <b>'+n.picks+'</b> · 승인 <b>'+n.approves+'</b> · 거부 <b>'+n.rejects+'</b> · 되돌리기 <b>'+n.undos+'</b> · 제안값 직접 수정 <b>'+n.edits+'</b> · 설정 직접 조정 <b>'+n.manual+'</b> · 관찰 메모 <b>'+tr.notes.length+'</b></p>'+
@@ -2197,18 +2211,18 @@ function utResume(){var tr=UT.trial;if(!tr)return;tr.start+=Date.now()-tr.end;tr
 function utToSeq(){
   var tr=UT.trial,d=document.querySelector('input[name=utDone]:checked');
   tr.result={done:d?Number(d.value):0,assist:$('utAssist').checked,memo:$('utMemo').value.slice(0,300)};
-  utModal('<p class="lbl">과제 '+(UT.i+1)+'/4 · 참여자 응답</p><h2 id="utTitle">전반적으로 이 과업은 얼마나 어렵거나 쉬웠나요?</h2>'+scale('utSeq',7,'매우 어렵다','매우 쉽다')+
+  utModal('<p class="lbl">과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · 참여자 응답</p><h2 id="utTitle">전반적으로 이 과업은 얼마나 어렵거나 쉬웠나요?</h2>'+scale('utSeq',7,'매우 어렵다','매우 쉽다')+
     '<div class="acts"><button type="button" class="key go" data-ut="saveseq">저장하고 다음</button><span class="note" id="utNote"></span></div>');
 }
 function utSaveTrial(){
   var q=document.querySelector('input[name=utSeq]:checked');if(!q){utNote('1–7 중 선택 요망.');return;}
   var tr=UT.trial,t=UTT[tr.id],s=S.settings,n=utCounts(tr);
   var changed=KEYS.filter(function(k){return String(s[k])!==String(tr.startSettings[k]);});
-  UT.data.tasks.push(Object.assign({participant:UT.pid,order:UT.ord,seq_no:UT.i+1,task:tr.id,title:t.title,completed:tr.result.done,assisted:tr.result.assist?1:0,time_sec:Math.round((tr.end-tr.start)/1000)},n,
+  UT.data.tasks.push(Object.assign({participant:UT.pid,order:UT.ord,seq_no:UT.i+1,task:tr.id,title:t.title,completed:tr.result.done,self_solved:tr.self==null?'':tr.self,ended_by:tr.by||'',assisted:tr.result.assist?1:0,time_sec:Math.round((tr.end-tr.start)/1000)},n,
     {auto_check:tr.auto?1:0,changed:changed.map(function(k){return LABEL[k]+' '+fmtVal(k,tr.startSettings[k])+'→'+fmtVal(k,s[k]);}).join(' / '),est_time_pct:Math.round((S.base.timeMin/tr.startBase.timeMin-1)*100),seq:Number(q.value),notes:tr.notes.length,memo:tr.result.memo,started_at:new Date(tr.start).toISOString()}));
   tr.notes.forEach(function(x){UT.data.issues.push({participant:UT.pid,task:tr.id,at:mmss(x.at*1000),severity:x.sev,severity_label:SEV[x.sev],note:x.text});});
   utSave();UT.trial=null;clearInterval(UT.tick);
-  if(UT.i<3){UT.i++;utBrief();utBar();return;}
+  if(UT.i<UT_ORD[UT.ord].length-1){UT.i++;utBrief();utBar();return;}
   utSus();utBar();
 }
 function utSus(){
@@ -2232,7 +2246,7 @@ function utFinish(){
 }
 function utRowsTable(rows){
   if(!rows.length)return '<p class="note">기록 없음.</p>';
-  return '<div class="tablebox"><table class="ut-tbl"><thead><tr><th>과제</th><th>완료</th><th>시간</th><th>요청</th><th>승인</th><th>SEQ</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(r.task+' '+r.title)+'</td><td class="n">'+(r.completed?'성공':'실패')+(r.assisted?' · 도움':'')+'</td><td class="n">'+mmss(r.time_sec*1000)+'</td><td class="n">'+r.requests+'</td><td class="n">'+r.approves+'</td><td class="n">'+r.seq+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return '<div class="tablebox"><table class="ut-tbl"><thead><tr><th>과제</th><th>완료</th><th>자가 해결</th><th>시간</th><th>요청</th><th>승인</th><th>SEQ</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(r.task+' '+r.title)+'</td><td class="n">'+(r.completed?'성공':'실패')+(r.assisted?' · 도움':'')+'</td><td class="n">'+(r.self_solved===''||r.self_solved==null?'—':r.self_solved==1?'예':'아니오')+'</td><td class="n">'+mmss(r.time_sec*1000)+'</td><td class="n">'+r.requests+'</td><td class="n">'+r.approves+'</td><td class="n">'+r.seq+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 function utDone(sc){
   var rows=UT.data.tasks.filter(function(r){return r.participant===UT.pid;});
@@ -2242,12 +2256,12 @@ function utDone(sc){
 }
 function avg(a){return a.length?Math.round(a.reduce(function(s,v){return s+v;},0)/a.length*10)/10:null;}
 function utResults(){
-  var T=UT.data.tasks,ids=['T1','T2','T3','T4'],sus=UT.data.sus.map(function(r){return r.score;});
-  var per=ids.map(function(id){var r=T.filter(function(x){return x.task===id;}),ok=r.filter(function(x){return x.completed==1;}),tm=avg(ok.map(function(x){return x.time_sec;})),sq=avg(r.map(function(x){return x.seq;})),rq=avg(r.map(function(x){return x.requests;}));
-    return '<tr><td>'+id+' '+esc(UTT[id].title)+'</td><td class="n">'+r.length+'</td><td class="n">'+(r.length?Math.round(ok.length/r.length*100)+'%':'—')+'</td><td class="n">'+(tm!=null?mmss(tm*1000):'—')+'</td><td class="n">'+(sq!=null?sq:'—')+'</td><td class="n">'+(rq!=null?rq:'—')+'</td></tr>';}).join('');
+  var T=UT.data.tasks,ids=Object.keys(UTT),sus=UT.data.sus.map(function(r){return r.score;});
+  var per=ids.map(function(id){var r=T.filter(function(x){return x.task===id;}),ok=r.filter(function(x){return x.completed==1;}),tm=avg(ok.map(function(x){return x.time_sec;})),sq=avg(r.map(function(x){return x.seq;})),ss=r.filter(function(x){return x.self_solved!==''&&x.self_solved!=null;}),rq=avg(r.map(function(x){return x.requests;}));
+    return '<tr><td>'+id+' '+esc(UTT[id].title)+'</td><td class="n">'+r.length+'</td><td class="n">'+(r.length?Math.round(ok.length/r.length*100)+'%':'—')+'</td><td class="n">'+(ss.length?Math.round(ss.filter(function(x){return x.self_solved==1;}).length/ss.length*100)+'%':'—')+'</td><td class="n">'+(tm!=null?mmss(tm*1000):'—')+'</td><td class="n">'+(sq!=null?sq:'—')+'</td><td class="n">'+(rq!=null?rq:'—')+'</td></tr>';}).join('');
   var iss=UT.data.issues.slice().sort(function(a,b){return b.severity-a.severity;});
   utModal('<h2 id="utTitle">UT 결과</h2><p class="note">참여자 '+utPids().length+'명 · 과제 '+T.length+'건. 시간은 성공 과제만 평균 산출. 과업 실패 유발 문제부터 수정 후 재테스트 요망.</p>'+
-    '<div class="tablebox"><table class="ut-tbl"><thead><tr><th>과제</th><th>수행</th><th>완료율</th><th>평균 시간</th><th>평균 SEQ</th><th>평균 요청</th></tr></thead><tbody>'+per+'</tbody></table></div>'+
+    '<div class="tablebox"><table class="ut-tbl"><thead><tr><th>과제</th><th>수행</th><th>완료율</th><th>자가 해결률</th><th>평균 시간</th><th>평균 SEQ</th><th>평균 요청</th></tr></thead><tbody>'+per+'</tbody></table></div>'+
     '<p class="ut-sum">SUS 평균 <b class="num">'+(sus.length?avg(sus):'—')+'</b> <span class="note">· '+sus.length+'명 · 일반적인 평균 68점</span></p>'+
     '<p class="lbl">관찰한 문제점 · 심각도 순</p>'+(iss.length?'<div class="ut-iss">'+iss.map(function(x){return '<span class="s'+x.severity+'"><b>'+esc(x.severity_label)+'</b> · '+esc(x.participant+' '+x.task+' '+x.at)+' · '+esc(x.note)+'</span>';}).join('')+'</div>':'<p class="note">기록된 문제점 없음.</p>')+
     '<div class="acts"><button type="button" class="key sm" data-ut="csv-tasks">과제 CSV</button><button type="button" class="key sm" data-ut="csv-issues">문제점 CSV</button><button type="button" class="key sm" data-ut="csv-sus">SUS CSV</button><button type="button" class="key sm ghost" data-ut="copyjson">전체 복사 (JSON)</button><button type="button" class="key sm ghost" data-ut="setup">새 참여자</button><button type="button" class="key sm ghost" data-ut="close">닫기</button><span class="note" id="utNote"></span></div>');
@@ -2260,12 +2274,12 @@ function saveText(name,text,mime){
   var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);utNote('다운로드 완료: '+name);
 }
 function copyText(text,ok){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){utNote(ok);},function(){utNote('복사 실패.');});else utNote('현재 브라우저에서 복사 불가.');}
-var UTCOLS={tasks:['participant','order','seq_no','task','title','completed','assisted','time_sec','requests','picks','approves','rejects','undos','edits','manual','auto_check','changed','est_time_pct','seq','notes','memo','started_at'],
+var UTCOLS={tasks:['participant','order','seq_no','task','title','completed','self_solved','ended_by','assisted','time_sec','requests','picks','approves','rejects','undos','edits','manual','auto_check','changed','est_time_pct','seq','notes','memo','started_at'],
   issues:['participant','task','at','severity','severity_label','note'],sus:['participant','order','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','score','at']};
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-ut]');if(!b)return;var a=b.dataset.ut,day=new Date().toISOString().slice(0,10);
   if(a!=='clear'&&a!=='quit')UT.armed=false;
-  if(a==='close')utClose();else if(a==='setup')utSetup();else if(a==='start')utStart();else if(a==='begin')utBegin();else if(a==='end')utEnd();else if(a==='resume')utResume();
+  if(a==='close')utClose();else if(a==='setup')utSetup();else if(a==='start')utStart();else if(a==='begin')utBegin();else if(a==='end'){if(UT.trial&&!UT.trial.end)UT.trial.by=b.dataset.by||'facilitator';utEnd();}else if(a==='self'){if(UT.trial){UT.trial.self=Number(b.dataset.v);utResult();}}else if(a==='resume')utResume();
   else if(a==='toseq')utToSeq();else if(a==='saveseq')utSaveTrial();else if(a==='savesus')utSaveSus();else if(a==='results')utResults();
   else if(a==='clock'){UT.showClock=!UT.showClock;utBar();}
   else if(a==='note'){UT.noting=!UT.noting;utBar();}
