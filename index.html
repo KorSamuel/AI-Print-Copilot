@@ -212,6 +212,8 @@ table.diff{width:100%;border-collapse:collapse;font-size:13px}
 .tag.ok{color:var(--command)}.tag.no{color:var(--notice)}.tag.rec{color:var(--player)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .acts .note{flex-basis:100%}
+.card-b>.acts{position:sticky;bottom:0;z-index:3;margin:0 -12px -10px;padding:10px 12px;background:#0b0e14;border-top:1px solid var(--steel);box-shadow:0 -10px 14px rgba(0,0,0,.55)}
+.warnbox.mfix{border-width:2px}
 .flow{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding:6px 12px}
 .flow b{color:var(--player)}
 .cmd{border:1px solid var(--line-hi);background:var(--well);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
@@ -523,6 +525,8 @@ body.exp-on .console{height:calc(100vh - 66px)}
 /* 사용성 테스트 · 결과 미리보기 */
 body.ut-on .console{height:calc(100vh - 66px)}
 body.ut-on #ex,body.ut-on .log .empty .scns,body.ut-on .log .empty .acts,body.ut-on .log .empty .note{display:none}
+.ut-bar .ut-mod{opacity:.55;font-size:11px}.ut-bar .ut-mod[aria-expanded=true],.ut-bar .ut-mod:hover,.ut-bar .ut-mod:focus-visible{opacity:1}
+.ut-modrow{display:inline-flex;gap:6px;align-items:center}
 .ut-bar .rec{display:inline-flex;align-items:center;gap:6px;color:var(--notice);font-size:12px}
 .ut-bar .rec i{width:8px;height:8px;border-radius:50%;background:var(--control-red);animation:utblink 1.6s steps(2) infinite}
 @keyframes utblink{50%{opacity:.25}}
@@ -579,11 +583,17 @@ body.ut-on #ex,body.ut-on .log .empty .scns,body.ut-on .log .empty .acts,body.ut
 .pv .ring{fill:none;stroke:#68BC37;stroke-width:1}
 .pv .holeC{fill:#000;stroke:#A5ADCE}
 .pv .crack{fill:none;stroke:#CB1515;stroke-width:2}
-.pv .cap{fill:#E5E3DF;font:600 13px "Noto Sans KR",sans-serif}
-.pv .sub{fill:#8C93AE;font:10px "Noto Sans KR",sans-serif}
+.pv .cap{fill:#E5E3DF;font:600 15px "Noto Sans KR",sans-serif}
+.pv .sub{fill:#A5ADCE;font:13px "Noto Sans KR",sans-serif}
 .pv .ok{fill:#68BC37;font:600 12px "Noto Sans KR",sans-serif}
 .pv .bad{fill:#FFD600;font:600 12px "Noto Sans KR",sans-serif}
-.fr-bot .vcol.pv-on{grid-template-rows:minmax(0,3fr) minmax(0,1fr) auto}
+.fr-bot .vcol.pv-on{grid-template-rows:minmax(0,5fr) minmax(0,1fr) auto}
+.pv{flex-direction:column;gap:6px}.pv svg{flex:1;min-height:0}
+.pv-leg{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;text-align:center}
+.pv-leg div{display:flex;flex-direction:column;gap:2px}
+.pv-leg .pl{font-size:11px;color:var(--muted)}
+.pv-leg b{font-size:14px;font-weight:700}.pv-leg b.ok{color:#68BC37}.pv-leg b.bad{color:#FFD600}
+.pv-leg .pd{font-size:12px;color:var(--data)}
 @media (max-width:760px){.fr-bot .vcol.pv-on{grid-template-rows:auto}}
 </style>
 
@@ -814,6 +824,7 @@ var JUDGE={
   X4:['첫 레이어는 베드부터','첫 레이어가 붙지 않으면 베드 청소 · 레벨링 여부 우선 확인.'],
   X5:['부딪히는 목표는 1순위대로','빠르게 + 매끈하게처럼 목표가 부딪히면 작업자 선택 1순위를 따르며 해당 사실을 응답에 명시.'],
   X6:['범위 밖은 검증 전 표시','A1 · PLA 외 소재 · 장비는 변경안은 제시하되 미검증 상태임을 명시.'],
+  C1:['작업자 지시값 우선','작업자가 설정값을 직접 지시하면 그 값을 제안 1로, 판단 기준에 따른 안을 제안 2로 함께 제시. 허용 범위 밖 값은 자동 조정 후 표시.'],
   X7:['노즐보다 가는 형상은 모델로','노즐 최소 벽 폭(노즐의 약 85%)보다 가는 형상은 설정으로 원래 굵기 구현 불가. 해당 부분은 모델 수정 필요성 명시.']
 };
 function goalCat(g){g=g||'';return /매끈|표면|적층|흔적|결|투박/.test(g)?'smooth':/튼튼|부러|부서|부셔|깨지|깨졌|파손|강도|약해|갈라/.test(g)?'strong':/빨리|빠르|시간 줄|급|시제품/.test(g)?'fast':/아껴|아끼|소재 줄|원가/.test(g)?'save':/글자|글씨|뭉개|선명|디테일|획/.test(g)?'detail':/뻑뻑|빡빡|끼어|끼여|안 눌|공차|헐거|맞물/.test(g)?'fit':/서포트|떼|받침/.test(g)?'support':'';}
@@ -827,20 +838,20 @@ var STD=fillDef({layerHeight:0.20,wallSpeed:200,infill:15,wallLoops:2,support:'n
 var SAMPLE={
   jobs:[
     /* 사용성 테스트 샘플 4종 (T1–T4) · 시작 설정은 결함을 재현하는 값, 시간 · 소재량은 예시값 */
-    {id:'ut-t1',ut:'T1',cat:'strong',name:'T1 · 키링 고리 파손',who:'반품 키링 · 고리가 층을 따라 갈라짐',goal:'키링 고리가 층 따라 쪼개지듯 부러졌어. 같은 모델로 다시 뽑을 건데 이번엔 튼튼하게.',prio:'품질',
+    {id:'ut-t1',ut:'T1',cat:'strong',name:'T1 · 키링 고리 파손',who:'반품 키링 · 50×30×3mm',goal:'키링 고리가 층 따라 쪼개지듯 부러졌어. 같은 모델로 다시 뽑을 건데 이번엔 튼튼하게.',prio:'품질',
      model:{kind:'tag',W:50,H:30,T:3,corner:5,hole:4,holeOff:6,fillet:0,chamfer:0,text:'',textDepth:0.6},
      settings:{layerHeight:0.20,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:195,orient:90,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:29,grams:4.4}},
-    {id:'ut-t2',ut:'T2',cat:'detail',name:'T2 · 이름표 글자 뭉개짐',who:'양각 이름표 · 아래 두 줄 글자가 뭉개짐',goal:'이름표 아래쪽 글자가 뭉개져서 안 읽혀. 글자를 선명하게 해 줘.',prio:'품질',
+    {id:'ut-t2',ut:'T2',cat:'detail',name:'T2 · 이름표 글자 뭉개짐',who:'행사용 양각 이름표 · 80×40mm',goal:'이름표 아래쪽 글자가 뭉개져서 안 읽혀. 글자를 선명하게 해 줘.',prio:'품질',
      model:{kind:'plate',W:80,H:40,T:2,text:'SAMUEL',rows:[0.6,0.5,0.4,0.3],vol:6900,area:3200,minWall:0.3,overhang:0,
        shape:'양각 이름표 평판 80 × 40 × 2mm, 윗면 양각 글자 "SAMUEL" 4줄(획 굵기 0.6 · 0.5 · 0.4 · 0.3mm, 글자 높이 1.0mm), 아래를 향한 면 0%',
        facts:[['크기','80 × 40 × 2 mm'],['글자 획 굵기','0.6 · 0.5 · 0.4 · 0.3 mm'],['글자 높이','1.0 mm'],['노즐 최소 벽 폭','약 0.34 mm']]},
      settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:36,grams:8.6}},
-    {id:'ut-t3',ut:'T3',cat:'smooth',name:'T3 · 구 피규어 층 계단',who:'지름 40mm 구 모양 캐릭터 · 곡면에 층 계단',goal:'동그란 피규어에 층 계단이 너무 보여. 매끈하게 하되 출력시간은 30% 이내로만 늘려 줘.',prio:'품질',
+    {id:'ut-t3',ut:'T3',cat:'smooth',name:'T3 · 구 피규어 층 계단',who:'선물용 구 캐릭터 피규어 · Ø40mm',goal:'동그란 피규어에 층 계단이 너무 보여. 매끈하게 하되 출력시간은 30% 이내로만 늘려 줘.',prio:'품질',
      model:{kind:'sphere',D:40,vol:5200,area:400,minWall:2,overhang:0.45,
        shape:'구 모양 캐릭터 지름 40mm(귀 2개), 곡면 전체, 아래를 향한 면(아래 반구) 약 45%',
        facts:[['크기','Ø 40 mm'],['아래를 향한 면','약 45% · 아래 반구'],['곡면','전체 · 층 계단이 잘 보임'],['바닥 접촉','지름 약 12 mm']]},
      settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'normal',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:74,grams:15.2}},
-    {id:'ut-t4',ut:'T4',cat:'fit',name:'T4 · 클리커 끼임',who:'버튼 + 하우징 2부품 · 버튼이 끼어 안 눌림',goal:'클리커 버튼이 하우징에 끼어서 안 눌려. 모델은 그대로 두고 설정으로 맞춰 줘.',prio:'품질',
+    {id:'ut-t4',ut:'T4',cat:'fit',name:'T4 · 클리커 끼임',who:'클리커 · 버튼 + 하우징 2부품',goal:'클리커 버튼이 하우징에 끼어서 안 눌려. 모델은 그대로 두고 설정으로 맞춰 줘.',prio:'품질',
      model:{kind:'clicker',W:30,D:30,H:22,clear:0.15,vol:7600,area:900,minWall:1.6,overhang:0,
        shape:'클리커 2부품: 하우징 30 × 30 × 22mm(사각 구멍) + 버튼, 설계 틈 0.15mm, 아래를 향한 면 0%',
        facts:[['하우징','30 × 30 × 22 mm'],['설계 틈 (공차)','0.15 mm'],['부품','하우징 · 버튼 2개'],['아래를 향한 면','0%']]},
@@ -1031,7 +1042,7 @@ var KEYWORD={layerHeight:['레이어','층','적층','표면','매끈','결'],wa
 function warns(opt){
   var w=[],e0=estimate(S.settings);
   opt.changes.forEach(function(c){
-    if(c.clamped)w.push(LABEL[c.key]+': AI 제안값('+fmtVal(c.key,c.asked)+')이 '+S.profile.material+' · 노즐 '+S.profile.nozzle+'mm 허용 범위를 넘어 '+fmtVal(c.key,c.to)+'로 조정함.');
+    if(c.clamped)w.push(LABEL[c.key]+': '+(c.rule==='C1'?'지시값(':'AI 제안값(')+fmtVal(c.key,c.asked)+')이 '+S.profile.material+' · 노즐 '+S.profile.nozzle+'mm 허용 범위를 넘어 '+fmtVal(c.key,c.to)+'로 조정함.');
     var kw=KEYWORD[c.key]||[];
     if(!c.edited&&kw.length&&!kw.some(function(k){return c.reason.indexOf(k)>=0;}))w.push(LABEL[c.key]+': 근거 문장("'+c.reason.slice(0,30)+'")과 해당 설정 간 불일치 의심.');
     S.history.forEach(function(h){if(h.rating==='나쁨')h.changes.forEach(function(p){if(p.key===c.key&&p.to===c.to)w.push(LABEL[c.key]+' '+fmtVal(c.key,c.to)+': 지난 출력("'+h.goal.slice(0,20)+'")에서 같은 값을 쓰고 \'나쁨\'으로 평가한 이력 있음'+(h.memo?' · '+h.memo:'')+'.');});});
@@ -1091,6 +1102,7 @@ function slicePrompt(goal){
     '- 모든 변경에 reason: 이 값으로 바꾸면 무엇이 왜 좋아지는지 명사형 종결(~함, ~임, ~감소 등) 한 문장. 출력 기록이나 모델 형상 수치(예: 구멍 둘레 두께, 아래를 향한 면)가 근거가 되면 인용한다.',
     '- 요청에 시간·소재 제한(예: "20% 이내")이 있으면 constraints에 퍼센트 숫자, 없으면 null.',
     '- 설정으로 풀 수 없는 요청(모델 형상 문제, 장비 고장)이면 options를 빈 배열로 두고 reply에 이유와 확인할 점.',
+    '- 작업자가 설정값을 직접 지시하면(예: "벽 4개로", "XY 보정 0.15") 그 값을 그대로 A안으로 두고 rule C1, B안은 판단 기준에 따른 안(C1).',
     '- 노즐 최소 벽 폭(노즐의 약 85%)보다 가는 형상은 설정으로 원래 굵기를 낼 수 없다. 나머지는 변경안을 내되, 그 부분은 reply에 모델 수정이 필요하다고 밝힌다(X7).',
     '- reply: 결론 → 근거 → 다음 행동, 명사형 종결(~함, ~임, ~요망 등) 두 문장 이내. 재슬라이싱 전 시간 값을 단정하지 않는다.','',
     '[판단 기준 · PRD 5.5] 숙련 작업자의 기준이다. 순서대로 따르고, 변경마다 적용한 기준 번호를 rule에 쓴다. X 기준에 해당하면 options를 비우고 top-level rules에 번호를 쓴다.',
@@ -1111,7 +1123,20 @@ function modelPrompt(goal){
 
 /* ---------- offline rules ---------- */
 /* 기본 규칙 모드도 PRD 5.5 판단 기준을 같은 순서로 따른다 */
-function ruleSlice(goal){
+/* C1: 설정값 직접 지시 ("벽 4개로", "XY 보정 0.15") 읽기 */
+function parseCmd(goal){
+  var g=' '+goal.replace(/,/g,' ')+' ',out=[],N='([+-]?\\d+(?:\\.\\d+)?)';
+  var P=[['elefant','(?:코끼리\\s*발|첫\\s*레이어)\\s*(?:보정)?\\D{0,4}?'+N],['xyHole','(?:구멍\\s*)?(?:XY|xy|X-Y|x-y)\\s*(?:구멍)?\\s*(?:보정|확장)?\\D{0,4}?'+N],
+    ['lineWidth','선폭\\D{0,4}?'+N],['wallSpeed','(?:외벽\\s*)?속도\\D{0,4}?'+N],['layerHeight','레이어(?:\\s*높이)?\\D{0,4}?'+N],
+    ['infill','인필\\D{0,4}?'+N],['wallLoops','(?:^|[^외])벽(?:\\s*(?:루프|수|개수))?\\D{0,4}?(\\d+)\\s*(?:개|겹|줄)'],['nozzleTemp','(?:노즐\\s*)?온도\\D{0,4}?(\\d{3})']];
+  function cut(re){var m=g.match(re);if(m)g=g.replace(m[0],' ');return !!m;}
+  P.forEach(function(x){var m=g.match(new RegExp(x[1]));if(m){out.push({key:x[0],to:Number(m[1])});g=g.replace(m[0],' ');}});
+  if(cut(/아라크네/))out.push({key:'wallGen',to:'arachne'});else if(cut(/클래식/))out.push({key:'wallGen',to:'classic'});
+  if(cut(/트리\s*서포트|서포트\D{0,3}트리/))out.push({key:'support',to:'tree'});else if(cut(/일반\s*서포트|서포트\D{0,3}일반/))out.push({key:'support',to:'normal'});else if(cut(/서포트\D{0,4}(없|끄|꺼|빼|제거)/))out.push({key:'support',to:'none'});
+  if(cut(/눕혀(서)?\s*(출력|뽑)?\s*(해\s*줘|해\s*주세요|줘|주세요|로)/))out.push({key:'orient',to:0});else if(cut(/세워(서)?\s*(출력|뽑)?\s*(해\s*줘|해\s*주세요|줘|주세요|로)/))out.push({key:'orient',to:90});
+  out.rest=g;return out;
+}
+function ruleSlice(goal,sub){
   var s=S.settings,L=limits(),A=[],B=[],a=analyze(S.model),n=parseFloat(S.profile.nozzle)||0.4,used={},kind=S.model.kind||'tag';
   var m=goal.match(/(\d+)\s*%/),c={maxTimePct:/시간/.test(goal)&&m?Number(m[1]):null,maxMaterialPct:/소재|필라멘트/.test(goal)&&m?Number(m[1]):null};
   function lh(d){return Math.max(L.layerHeight[0],Math.min(L.layerHeight[1],Math.round((s.layerHeight+d)*100)/100));}
@@ -1119,10 +1144,19 @@ function ruleSlice(goal){
   function R(list,rule,key,to,reason){if(to===s[key])return;used[rule]=1;list.push({key:key,to:to,reason:reason,rule:rule});}
   function stop(rule,reply){return {reply:reply,constraints:c,options:[],rules:[rule]};}
   var noteA='',noteB='',titleA='',titleB='',extra='';
+  if(!sub){var cmds=parseCmd(goal);if(cmds.length){
+    var cl=function(x){if(TXT[x.key])return x.to;var r=L[x.key];return rnd(x.key,Math.min(r[1],Math.max(r[0],x.to)));};
+    var CA=cmds.filter(function(x){return String(cl(x))!==String(gv(s,x.key));}).map(function(x){return {key:x.key,to:x.to,reason:LABEL[x.key]+' — 작업자 지시값 그대로 적용.',rule:'C1'};});
+    if(!CA.length)return {reply:'지시한 값이 현재 설정과 동일하여 변경 없음.',constraints:c,options:[],rules:['C1']};
+    var alt=ruleSlice(cmds.rest,true),CB=[],altO=null;
+    (alt.options||[]).some(function(o){var d=o.changes.some(function(x){return !CA.some(function(y){return y.key===x.key&&String(y.to)===String(x.to);});});if(d){altO=o;CB=o.changes;}return d;});
+    return {reply:'지시값 '+CA.length+'개를 제안 1로 작성'+(CB.length?', 판단 기준에 따른 안은 제안 2로 비교 제시':'')+'. 허용 범위 밖 값은 자동 조정. 확인 후 선택 요망.',constraints:c,recommended:'A',evidence:'판단 기준 C1'+(alt.evidence?' · '+alt.evidence.replace('판단 기준 ','').replace(' 적용',''):'')+' 적용',
+      options:[{title:'지시대로',note:'작업자 지시값 '+CA.map(function(x){return LABEL[x.key]+' '+fmtVal(x.key,cl(x));}).join(' · ')+' 적용.',changes:CA}].concat(CB.length?[{title:'판단 기준안',note:altO.note||'판단 기준에 따른 안.',changes:CB}]:[])};
+  }}
   /* 설정으로 고치지 않는 것 (X1–X4) */
-  if(/습기|습도|거미줄|뽀글|기포|건조/.test(goal))return stop('X1','습기 문제 가능성으로 설정 유지. 필라멘트 건조 여부 우선 확인 후 재요청 요망.');
-  if(/막혔|막힘|벨트|레벨링이|소음|노즐 마모|덜컹|이상한 소리/.test(goal))return stop('X2','장비 문제로 판단되어 변경안 미제시. 노즐 막힘 · 벨트 장력 · 레벨링 우선 점검 요망.');
-  if(/첫 ?레이어|안 붙|떨어져|들떠/.test(goal)&&kind!=='clicker')return stop('X4','첫 레이어 문제는 베드 상태 우선 확인 필요. 베드 세척 및 레벨링 여부 확인 후 재요청 요망.');
+  if(!sub&&/습기|습도|거미줄|뽀글|기포|건조/.test(goal))return stop('X1','습기 문제 가능성으로 설정 유지. 필라멘트 건조 여부 우선 확인 후 재요청 요망.');
+  if(!sub&&/막혔|막힘|벨트|레벨링이|소음|노즐 마모|덜컹|이상한 소리/.test(goal))return stop('X2','장비 문제로 판단되어 변경안 미제시. 노즐 막힘 · 벨트 장력 · 레벨링 우선 점검 요망.');
+  if(!sub&&/첫 ?레이어|안 붙|떨어져|들떠/.test(goal)&&kind!=='clicker')return stop('X4','첫 레이어 문제는 베드 상태 우선 확인 필요. 베드 세척 및 레벨링 여부 확인 후 재요청 요망.');
   var smooth=/매끈|표면|적층|흔적|결|투박|계단|층이 보|줄무늬/.test(goal),strong=/튼튼|부러|부서|부셔|깨지|깨졌|파손|강도|약해|갈라|쪼개/.test(goal),fast=/빨리|빠르|시간 줄|급|시제품/.test(goal),save=/아껴|아끼|소재 줄|원가/.test(goal),sup=/서포트|떼|받침/.test(goal);
   var detail=/글자|글씨|문자|이름|뭉개|뭉쳐|번져|선명|또렷|디테일|가는 선|획/.test(goal);
   var fit=/뻑뻑|빡빡|끼어|끼여|낀|안 들어|안 눌|눌리지|눌려지지|작동|헐거|공차|맞물|조립|안 빠|안 맞/.test(goal)||(kind==='clicker'&&/구멍|작아|좁|틈/.test(goal));
@@ -1628,6 +1662,8 @@ function renderLog(){
     h+='<div class="errcard" role="alert"><b>'+(S.err.unit==='slice'?'변경안을':'명령 목록을')+' 생성 실패</b><p>'+E[0]+' '+E[1]+'</p><div class="acts">'+(refused?'<button type="button" class="key sm" data-act="rephrase">고쳐서 다시 말하기</button>':'<button type="button" class="key sm go" data-act="retry">다시 시도</button>')+'<span class="note">"'+esc(S.err.goal.slice(0,40))+'"</span></div></div>';}
   $('log').innerHTML=h;updateThink();
 }
+function modelFix(){var m=S.model;if(!m||m.kind!=='plate'||!m.rows)return '';var n=parseFloat(S.profile.nozzle)||0.4,minW=Math.round(n*0.85*100)/100,bad=m.rows.filter(function(w){return w<minW;});if(!bad.length)return '';
+  return bad.join(' · ')+'mm 획 줄: 노즐 '+n+'mm 최소 벽 폭(약 '+minW+'mm)보다 가늘어 어떤 설정으로도 원래 굵기 구현 불가. 모델에서 획을 '+minW+'mm 이상으로 수정 필요.';}
 function renderProposal(){
   var box=$('proposal'),out='';
   /* slicing proposal → 아래 창 (두 번째 스케치: 왼쪽 AI 제안 · 가운데 내용 · 오른쪽 결과 이미지와 모델) */
@@ -1649,14 +1685,14 @@ function renderProposal(){
     var cons=[];if(P.constraints.maxTimePct!=null)cons.push('시간 +'+P.constraints.maxTimePct+'% 이내');if(P.constraints.maxMaterialPct!=null)cons.push('소재 +'+P.constraints.maxMaterialPct+'% 이내');
     var nOf=function(x){return P.options.indexOf(x)+1;};
     $('plist').innerHTML='<p class="lbl">AI 제안 · '+P.options.length+'개</p>'+(cons.length?'<span class="tag no">'+esc(cons.join(' · '))+'</span>':'')+
-      P.options.map(function(x){var f=x.flags.length?'<span class="tag no">'+esc(x.flags.join(' · '))+'</span>':(cons.length?'<span class="tag ok">조건 충족</span>':'');var wn=applied?0:warns(x).length;if(wn)f+='<span class="tag no">확인 필요 '+wn+'곳</span>';
+      P.options.map(function(x){var f=(modelFix()?'<span class="tag no">모델 수정 필요 1곳</span>':'')+(x.flags.length?'<span class="tag no">'+esc(x.flags.join(' · '))+'</span>':(cons.length?'<span class="tag ok">조건 충족</span>':''));var wn=applied?0:warns(x).length;if(wn)f+='<span class="tag no">확인 필요 '+wn+'곳</span>';
         return '<button type="button" class="opt" role="radio" aria-checked="'+(x.id===S.slice.picked)+'" data-pick="'+x.id+'"'+(applied?' disabled':'')+'><span class="no">제안 '+nOf(x)+(x.id===P.recommended?' · 추천':'')+'</span><span class="tt">'+(x.changes.some(function(c){return c.edited;})?'직접 수정한 안':esc(x.note||x.title))+'</span><span class="d">'+esc(x.changes.map(function(c){return LABEL[c.key]+' '+fmtVal(c.key,c.to);}).join(' · '))+'</span><span class="d num">추정 '+fmtTime(x.est.timeMin)+' ('+pct(x.est.timeMin,e0.timeMin)+') · '+r1(x.est.grams)+'g</span>'+f+'</button>';}).join('');
     var btn,note;
     if(st==='proposed'){btn='<button type="button" class="key" data-act="keep">기존 설정 유지</button><button type="button" class="key go" data-act="review">변경안 검토</button>';note=S.slice.kept?'기존 설정 유지함.':'검토 선택 시 선택 제안 기준으로 시간 · 소재량 재계산.';}
     else if(st==='reviewing'){btn='<button type="button" class="key warn" data-act="reject">거부</button><button type="button" class="key go" data-act="approve">승인 후 반영</button>';note='재계산 결과 '+fmtTime(o.est.timeMin)+' · '+r1(o.est.grams)+'g'+(o.flags.length?' · '+o.flags.join(', '):'')+' (추정)';}
     else{btn='<span class="tag ok">반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='설정 반영 완료. 출력은 장비 확인 후 직접 시작 요망. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
     $('pdet').innerHTML='<div class="card" aria-label="제안 '+nOf(o)+' 내용"><div class="card-h"><span class="lbl">제안 '+nOf(o)+' · '+(o.changes.some(function(c){return c.edited;})?'직접 고친 안 (AI 원안: '+esc(o.title)+')':esc(o.title))+'</span></div><div class="card-b">'+
-      '<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      (modelFix()?'<div class="warnbox mfix" role="note"><span class="lbl">설정으로 해결 불가 · 모델 수정 필요 · X7</span><span>'+esc(modelFix())+'</span></div>':'')+'<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (W.length?'<div class="warnbox" role="alert"><span class="lbl">AI 결과 확인 필요 · '+W.length+'곳</span>'+W.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<span class="note">값은 상단 표에서 즉시 수정 가능. 수정 값 기준으로 시간 · 소재량 재계산.</span></div>':'')+
       '<div class="why"><span class="lbl">근거</span>'+o.changes.map(function(c){return '<span><b>'+LABEL[c.key]+' '+esc(fmtVal(c.key,c.to))+'</b> — '+(c.edited?'<span class="tag rec">직접 수정</span> AI 원래 제안은 '+esc(fmtVal(c.key,c.orig))+'. 원래 근거(수정 값과 불일치 가능): '+esc(c.reason):esc(c.reason))+(c.rule&&JUDGE[c.rule]?' <span class="rule" title="'+esc(JUDGE[c.rule][1])+'">'+c.rule+' '+esc(JUDGE[c.rule][0])+'</span>':' <span class="rule none">판단 기준 없음</span>')+'</span>';}).join('')+(P.evidence?'<span class="note">참고: '+esc(P.evidence)+'</span>':'')+'</div>'+
       '<div class="acts">'+btn+'<span class="note">'+esc(note)+'</span></div></div>'+
@@ -1739,10 +1775,12 @@ function plateRead(s){var n=parseFloat(S.profile.nozzle)||0.4,minW=gv(s,'wallGen
   var blob=Math.max(0,Math.min(1,(s.layerHeight-0.12)/0.16*0.6+(s.wallSpeed-60)/140*0.4));
   var rows=(S.model.rows||[0.6,0.5,0.4,0.3]).map(function(w){return w>=minW-1e-9;});return {rows:rows,blob:blob,minW:minW};}
 function tagRisk(s){return ((s.orient||0)==90?2:0)+(s.wallLoops<=2?1:s.wallLoops>=4?0:0.5)-((s.orient||0)==90&&s.nozzleTemp>=205?0.5:0);}
-function pvPanel(x,label,o){return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'<text class="'+(o.ok?'ok':'bad')+'" x="80" y="'+(o.t2?180:186)+'" text-anchor="middle">'+esc(o.t)+'</text>'+(o.t2?'<text class="sub" x="80" y="194" text-anchor="middle">'+esc(o.t2)+'</text>':'')+'</g>';}
-function previewSvg(s0,s1,n){
+function pvLeg(label,o){return '<div><span class="pl">'+esc(label)+'</span><b class="'+(o.ok?'ok':'bad')+'">'+esc(o.t)+'</b>'+(o.t2?'<span class="pd">'+esc(o.t2)+'</span>':'')+'</div>';}
+function pvPanel(x,label,o){return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'</g>';
+  return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'<text class="'+(o.ok?'ok':'bad')+'" x="80" y="'+(o.t2?180:186)+'" text-anchor="middle">'+esc(o.t)+'</text>'+(o.t2?'<text class="sub" x="80" y="194" text-anchor="middle">'+esc(o.t2)+'</text>':'')+'</g>';}
+function previewSvg(s0,s1,n){var a0,a1;
   var k=S.model.kind,f={sphere:pvSphere,plate:pvPlate,clicker:pvClick,tag:pvTag}[k];if(!f)return '';
-  return '<svg viewBox="0 0 340 198" role="img" aria-label="현재 설정과 제안 '+n+'의 결과를 비교한 원리 그림">'+pvPanel(0,'현재',f(s0))+'<path d="M163 100 h12 m-5 -5 l5 5 l-5 5" stroke="#68BC37" stroke-width="1.5" fill="none"/>'+pvPanel(180,'제안 '+n,f(s1))+'</svg>';
+  return '<svg viewBox="0 0 340 170" role="img" aria-label="현재 설정과 제안 '+n+'의 결과를 비교한 원리 그림">'+pvPanel(0,'현재',a0=f(s0))+'<path d="M163 100 h12 m-5 -5 l5 5 l-5 5" stroke="#68BC37" stroke-width="1.5" fill="none"/>'+pvPanel(180,'제안 '+n,a1=f(s1))+'</svg><div class="pv-leg">'+pvLeg('현재',a0)+pvLeg('제안 '+n,a1)+'</div>';
 }
 function pvSphere(s){
   var cx=80,cy=92,R=56,st=Math.max(2.4,Math.min(12,s.layerHeight*30)),g='';
@@ -1783,12 +1821,12 @@ function pvTag(s){
     for(i=0;i<w;i++)g+='<circle class="ring" cx="80" cy="58" r="'+(8+i*2.4)+'"/>';
     g+='<circle class="holeC" cx="80" cy="58" r="7"/>';
     if(tagRisk(s)>=1.5)g+='<path class="crack" d="M70 47 l4 3 l3 -4 l4 3 l3 -4 l5 3"/>';
-    g+='<text class="sub" x="80" y="30" text-anchor="middle">세워서 · 층이 고리를 가로지름</text>';}
+    g+='<text class="sub" x="80" y="30" text-anchor="middle">세워서 출력</text>';}
   else{g+='<rect class="lay" x="16" y="70" width="128" height="72" rx="8"/>';
     for(i=0;i<w;i++)g+='<circle class="ring" cx="42" cy="106" r="'+(8+i*2.4)+'"/>';
     g+='<circle class="holeC" cx="42" cy="106" r="7"/>';
-    g+='<text class="sub" x="80" y="58" text-anchor="middle">눕혀서 · 고리가 한 층 안에서 이어짐</text>';}
-  var r=tagRisk(s);return {g:g,t:r>=2?'갈라질 위험 높음':r>=1?'갈라질 위험 보통':'고리 튼튼함',t2:'벽 '+s.wallLoops+'겹 · '+s.nozzleTemp+'°C',ok:r<1};
+    g+='<text class="sub" x="80" y="58" text-anchor="middle">눕혀서 출력</text>';}
+  var r=tagRisk(s);return {g:g,t:r>=2?'갈라질 위험 높음':r>=1?'갈라질 위험 보통':'고리 튼튼함',t2:(up?'층이 고리를 가로지름':'고리가 한 층 안에서 이어짐')+' · 벽 '+s.wallLoops+'겹 · '+s.nozzleTemp+'°C',ok:r<1};
 }
 function drawKind(r){
   var m=S.model,s=S.settings,w=r.width,h=r.height,cx=w/2,cy=h/2;
@@ -2182,7 +2220,8 @@ function utTick(){var c=$('utClock');if(c&&UT.trial&&UT.showClock)c.textContent=
 function utBar(){
   var b=$('utBar');if(!UT.run){b.hidden=true;b.innerHTML='';return;}b.hidden=false;var tr=UT.trial,t=utTask();
   var h='<b>UT</b><span>'+esc(UT.pid)+' · 과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · '+esc(t.title)+'</span>';
-  if(tr&&!tr.end){h+='<span class="rec"><i aria-hidden="true"></i>기록 중</span><button type="button" class="key sm ghost" data-ut="clock" aria-pressed="'+UT.showClock+'"><span class="num" id="utClock">'+(UT.showClock?mmss(Date.now()-tr.start):'시간 보기')+'</span></button><button type="button" class="key sm" data-ut="note" aria-expanded="'+UT.noting+'">관찰 메모'+(tr.notes.length?' '+tr.notes.length:'')+'</button><button type="button" class="key go ut-done" data-ut="end" data-by="participant">과제 완료</button><button type="button" class="key sm ghost" data-ut="end" data-by="facilitator" title="참여자가 끝내지 못할 때만 사용">진행자 종료</button>';
+  if(tr&&!tr.end){h+='<span class="rec"><i aria-hidden="true"></i>기록 중</span><button type="button" class="key go ut-done" data-ut="end" data-by="participant">과제 완료</button><button type="button" class="key sm ghost ut-mod" data-ut="mod" aria-expanded="'+!!UT.mod+'" title="진행자용 (관찰 메모 단축키 Alt+M)">진행자'+(tr.notes.length?' · 메모 '+tr.notes.length:'')+'</button>';
+    if(UT.mod)h+='<span class="ut-modrow"><button type="button" class="key sm ghost" data-ut="clock" aria-pressed="'+UT.showClock+'"><span class="num" id="utClock">'+(UT.showClock?mmss(Date.now()-tr.start):'시간 보기')+'</span></button><button type="button" class="key sm" data-ut="note" aria-expanded="'+UT.noting+'">관찰 메모</button><button type="button" class="key sm ghost" data-ut="end" data-by="facilitator" title="참여자가 끝내지 못할 때만 사용">진행자 종료</button></span>';
     if(UT.noting)h+='<div class="ut-note"><select class="inp" id="utSev" aria-label="심각도"><option value="1">'+SEV[1]+'</option><option value="2">'+SEV[2]+'</option><option value="3">'+SEV[3]+'</option></select><input class="inp" id="utNoteText" placeholder="문제점 또는 참여자의 말 (예: \'근거가 어디 있는지 모르겠다\')" aria-label="관찰 메모"><button type="button" class="key sm go" data-ut="notesave">저장</button><button type="button" class="key sm ghost" data-ut="note">닫기</button></div>';}
   else h+='<span class="note">과제 안내 중</span>';
   b.innerHTML=h;if(UT.noting&&$('utNoteText'))$('utNoteText').focus();
@@ -2282,8 +2321,9 @@ document.addEventListener('click',function(e){
   if(a==='close')utClose();else if(a==='setup')utSetup();else if(a==='start')utStart();else if(a==='begin')utBegin();else if(a==='end'){if(UT.trial&&!UT.trial.end)UT.trial.by=b.dataset.by||'facilitator';utEnd();}else if(a==='self'){if(UT.trial){UT.trial.self=Number(b.dataset.v);utResult();}}else if(a==='resume')utResume();
   else if(a==='toseq')utToSeq();else if(a==='saveseq')utSaveTrial();else if(a==='savesus')utSaveSus();else if(a==='results')utResults();
   else if(a==='clock'){UT.showClock=!UT.showClock;utBar();}
+  else if(a==='mod'){UT.mod=!UT.mod;if(!UT.mod)UT.noting=false;utBar();}
   else if(a==='note'){UT.noting=!UT.noting;utBar();}
-  else if(a==='notesave'){var tx=$('utNoteText').value.trim();if(!tx){$('utNoteText').focus();return;}UT.trial.notes.push({at:Math.round((Date.now()-UT.trial.start)/1000),sev:Number($('utSev').value),text:tx.slice(0,300)});UT.noting=false;utBar();}
+  else if(a==='notesave'){var tx=$('utNoteText').value.trim();if(!tx){$('utNoteText').focus();return;}UT.trial.notes.push({at:Math.round((Date.now()-UT.trial.start)/1000),sev:Number($('utSev').value),text:tx.slice(0,300)});UT.noting=false;UT.mod=false;utBar();}
   else if(a==='csv-tasks')saveText('ut_tasks_'+day+'.csv',toCsv(UTCOLS.tasks,UT.data.tasks),'text/csv');
   else if(a==='csv-issues')saveText('ut_issues_'+day+'.csv',toCsv(UTCOLS.issues,UT.data.issues),'text/csv');
   else if(a==='csv-sus')saveText('ut_sus_'+day+'.csv',toCsv(UTCOLS.sus,UT.data.sus),'text/csv');
@@ -2291,7 +2331,7 @@ document.addEventListener('click',function(e){
   else if(a==='clear'){if(!UT.armed){UT.armed=true;utSetup();return;}UT.armed=false;UT.data={tasks:[],issues:[],sus:[]};utSave();utSetup();}
   else if(a==='quit'){if(!UT.armed){UT.armed=true;utBrief();return;}UT.armed=false;var pid=UT.pid;utFinish();utDone(null);}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='utNoteText'){e.preventDefault();var s=document.querySelector('[data-ut=notesave]');if(s)s.click();}});
+document.addEventListener('keydown',function(e){if(e.altKey&&(e.key==='m'||e.key==='M'||e.code==='KeyM')&&UT.run&&UT.trial&&!UT.trial.end){e.preventDefault();UT.mod=true;UT.noting=!UT.noting;utBar();return;}if(e.key==='Escape'&&UT.noting){UT.noting=false;UT.mod=false;utBar();return;}if(e.key==='Enter'&&e.target&&e.target.id==='utNoteText'){e.preventDefault();var s=document.querySelector('[data-ut=notesave]');if(s)s.click();}});
 $('utOpen').addEventListener('click',function(){openMenu(false);utSetup();});
 if(location.hash==='#ut')setTimeout(utSetup,300);
 
