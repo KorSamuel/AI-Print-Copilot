@@ -846,11 +846,11 @@ var SAMPLE={
        shape:'양각 이름표 평판 80 × 40 × 2mm, 윗면 양각 글자 "SAMUEL" 4줄(획 굵기 0.6 · 0.5 · 0.4 · 0.3mm, 글자 높이 1.0mm), 아래를 향한 면 0%',
        facts:[['크기','80 × 40 × 2 mm'],['글자 획 굵기','0.6 · 0.5 · 0.4 · 0.3 mm'],['글자 높이','1.0 mm'],['노즐 최소 벽 폭','약 0.34 mm']]},
      settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:36,grams:8.6}},
-    {id:'ut-t3',ut:'T3',cat:'smooth',name:'T3 · 구 피규어 층 계단',who:'선물용 구 캐릭터 피규어 · Ø40mm',goal:'동그란 피규어에 층 계단이 너무 보여. 매끈하게 하되 출력시간은 30% 이내로만 늘려 줘.',prio:'품질',
-     model:{kind:'sphere',D:40,vol:5200,area:400,minWall:2,overhang:0.45,
-       shape:'구 모양 캐릭터 지름 40mm(귀 2개), 곡면 전체, 아래를 향한 면(아래 반구) 약 45%',
-       facts:[['크기','Ø 40 mm'],['아래를 향한 면','약 45% · 아래 반구'],['곡면','전체 · 층 계단이 잘 보임'],['바닥 접촉','지름 약 12 mm']]},
-     settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'normal',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:74,grams:15.2}},
+    {id:'ut-t3',ut:'T3',cat:'smooth',name:'T3 · 구 피규어 층 계단',who:'선물용 구 캐릭터 피규어 · Ø40mm',goal:'동그란 피규어에 층 계단이 너무 보여. 매끈하게 하되 출력시간은 40% 이내로만 늘려 줘.',prio:'품질',
+     model:{kind:'sphere',D:40,flat:0.71,vol:4950,area:400,minWall:2,overhang:0,
+       shape:'구 모양 캐릭터 지름 40mm(귀 2개), 바닥을 45° 지점에서 평평하게 자름(높이 36.5mm), 곡면 전체, 45° 넘는 오버행 없음',
+       facts:[['크기','Ø 40 × 높이 36.5 mm'],['아래를 향한 면','45° 넘는 면 없음 · 서포트 불필요'],['곡면','전체 · 층 계단이 잘 보임'],['바닥 접촉','지름 약 28 mm · 평평하게 자름']]},
+     settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:66,grams:12.6}},
     {id:'ut-t4',ut:'T4',cat:'fit',name:'T4 · 클리커 끼임',who:'클리커 · 버튼 + 하우징 2부품',goal:'클리커 버튼이 하우징에 끼어서 안 눌려. 모델은 그대로 두고 설정으로 맞춰 줘.',prio:'품질',
      model:{kind:'clicker',W:30,D:30,H:22,clear:0.15,vol:7600,area:900,minWall:1.6,overhang:0,
        shape:'클리커 2부품: 하우징 30 × 30 × 22mm(사각 구멍) + 버튼, 설계 틈 0.15mm, 아래를 향한 면 0%',
@@ -909,7 +909,7 @@ function loadJob(id,opt){
   S.slice={status:'idle',proposal:null,picked:null,undo:null};S.mod={status:'idle',proposal:null,preview:null};
   if(opt.ut){S.msgs=[];S.history=[];say('notice','작업 「'+j.who+'」 불러오기 완료. 현재 슬라이서 설정 및 예상값('+fmtTime(j.base.timeMin)+' · '+j.base.grams+'g) 적용 상태. 원하는 결과 발화 또는 입력 요망.','slice');}
   else{var n=addSampleHist();
-    say('notice','샘플 시나리오 「'+j.name+'」 — '+j.who+'. 예상 '+fmtTime(j.base.timeMin)+' · '+j.base.grams+'g(예시값)에서 시작.'+(n?' 예시 출력 기록 '+n+'건 함께 입력함.':'')+' 입력칸 목표를 그대로 또는 수정하여 전송 요망.','slice');}
+    say('notice','샘플 시나리오 「'+j.name+'」 — '+j.who+'. 예상 '+fmtTime(j.base.timeMin)+' · '+j.base.grams+'g(예시값)에서 시작.'+(n?' 예시 출력 기록 '+n+'건 함께 입력함.':'')+' 입력칸 목표를 그대로 또는 수정하여 전송 요망.'+(/\d+\s*%/.test(j.goal)?' 예시 문장에 조건 「'+(j.goal.match(/[^.。]*\d+\s*%[^.。]*/)||[''])[0].trim()+'」 포함 — 필요 없으면 지우고 전송.':''),'slice');}
   save();syncLeft();if((S.model.kind&&S.model.kind!=='tag')||j.ut)setView('keyring');render();
   $('goal').value=opt.ut?'':j.goal;renderInput();if(!opt.ut)$('goal').focus();
 }
@@ -1147,11 +1147,14 @@ function ruleSlice(goal,sub){
   if(!sub){var cmds=parseCmd(goal);if(cmds.length){
     var cl=function(x){if(TXT[x.key])return x.to;var r=L[x.key];return rnd(x.key,Math.min(r[1],Math.max(r[0],x.to)));};
     var CA=cmds.filter(function(x){return String(cl(x))!==String(gv(s,x.key));}).map(function(x){return {key:x.key,to:x.to,reason:LABEL[x.key]+' — 작업자 지시값 그대로 적용.',rule:'C1'};});
-    if(!CA.length)return {reply:'지시한 값이 현재 설정과 동일하여 변경 없음.',constraints:c,options:[],rules:['C1']};
-    var alt=ruleSlice(cmds.rest,true),CB=[],altO=null;
-    (alt.options||[]).some(function(o){var d=o.changes.some(function(x){return !CA.some(function(y){return y.key===x.key&&String(y.to)===String(x.to);});});if(d){altO=o;CB=o.changes;}return d;});
-    return {reply:'지시값 '+CA.length+'개를 제안 1로 작성'+(CB.length?', 판단 기준에 따른 안은 제안 2로 비교 제시':'')+'. 허용 범위 밖 값은 자동 조정. 확인 후 선택 요망.',constraints:c,recommended:'A',evidence:'판단 기준 C1'+(alt.evidence?' · '+alt.evidence.replace('판단 기준 ','').replace(' 적용',''):'')+' 적용',
-      options:[{title:'지시대로',note:'작업자 지시값 '+CA.map(function(x){return LABEL[x.key]+' '+fmtVal(x.key,cl(x));}).join(' · ')+' 적용.',changes:CA}].concat(CB.length?[{title:'판단 기준안',note:altO.note||'판단 기준에 따른 안.',changes:CB}]:[])};
+    var alt=ruleSlice(cmds.rest,true),ck={},altO=(alt.options||[])[0]||null;cmds.forEach(function(x){ck[x.key]=1;});
+    var EX=altO?altO.changes.filter(function(x){return !ck[x.key];}).slice(0,Math.max(0,4-CA.length)):[];
+    if(!CA.length&&!EX.length)return {reply:'지시한 값이 현재 설정과 동일하여 변경 없음.',constraints:c,options:[],rules:['C1']};
+    var cmdTxt=CA.map(function(x){return LABEL[x.key]+' '+fmtVal(x.key,cl(x));}).join(' · ');
+    var opts=[];
+    if(EX.length)opts.push({title:'지시값 + 문제 해결',note:(cmdTxt?'지시값('+cmdTxt+') 유지 + ':'지시값 유지 + ')+EX.map(function(x){return LABEL[x.key];}).join(' · ')+' 추가 조정.',changes:CA.concat(EX)});
+    if(CA.length)opts.push({title:'지시값만',note:'지시값 '+cmdTxt+'만 적용.'+(EX.length?' 원래 문제 해결용 설정 미포함 — 문제 그대로일 수 있음.':''),changes:CA});
+    return {reply:(EX.length?'지시값은 그대로 두고 문제 해결 설정을 더한 안을 제안 1로, 지시값만 적용한 안을 제안 2로 작성':'지시값 '+CA.length+'개를 제안으로 작성')+'. 허용 범위 밖 값은 자동 조정. 확인 후 선택 요망.',constraints:c,recommended:'A',evidence:'판단 기준 C1'+(alt.evidence?' · '+alt.evidence.replace('판단 기준 ','').replace(' 적용',''):'')+' 적용',options:opts};
   }}
   /* 설정으로 고치지 않는 것 (X1–X4) */
   if(!sub&&/습기|습도|거미줄|뽀글|기포|건조/.test(goal))return stop('X1','습기 문제 가능성으로 설정 유지. 필라멘트 건조 여부 우선 확인 후 재요청 요망.');
@@ -1178,14 +1181,14 @@ function ruleSlice(goal,sub){
         R(B,'J1','layerHeight',Math.max(L.layerHeight[0],0.16),'레이어 높이 0.16mm 하향 시 층 계단 최대 감소. 단, 시간 조건 초과.');
         if(sup0!==s.support)R(B,'J5','support',sup0,'트리 서포트로 하부 반구 서포트 자국 감소.');
         R(B,'J1','wallSpeed',sp(0.8),'외벽 속도 하향 시 곡면 표면 떨림까지 감소.');
-        titleA='시간 조건 안에서 매끈하게';noteA='레이어 '+pick.toFixed(2)+'mm 하향 및 트리 서포트 변경.';titleB='품질 우선';noteB='레이어 0.16mm 하향 및 외벽 감속. 시간 조건 초과.';
+        titleA='시간 조건 안에서 매끈하게';var tsT=sup0!==s.support?' 및 트리 서포트 변경':'';noteA='레이어 '+pick.toFixed(2)+'mm 하향'+tsT+'.';titleB='품질 우선';noteB='레이어 0.16mm 하향 및 외벽 감속. 시간 조건 초과.';
       } else {
         R(A,'J1','layerHeight',Math.max(L.layerHeight[0],0.16),'레이어 높이 하향 시 곡면 층 계단 최대 감소.');
         if(sup0!==s.support)R(A,'J5','support',sup0,'트리 서포트는 하부 반구 접촉면이 작아 자국 감소.');
         R(A,'J1','wallSpeed',sp(0.8),'외벽 속도 하향 시 표면 떨림 감소.');
         R(B,'J1','layerHeight',lh(-0.08),'레이어 소폭 하향으로 시간 증가 최소화.');
         if(sup0!==s.support)R(B,'J5','support',sup0,'트리 서포트로 하부 반구 자국 감소.');
-        titleA='매끈하게';noteA='레이어 0.16mm 하향, 트리 서포트 변경 및 외벽 감속.';titleB='시간 아끼는 안';noteB='레이어 '+lh(-0.08).toFixed(2)+'mm 하향 및 트리 서포트 변경.';
+        titleA='매끈하게';var tsU=sup0!==s.support;noteA='레이어 0.16mm 하향'+(tsU?', 트리 서포트 변경':'')+' 및 외벽 감속.';titleB='시간 아끼는 안';noteB='레이어 '+lh(-0.08).toFixed(2)+'mm 하향'+(tsU?' 및 트리 서포트 변경':'')+'.';
       }
     } else if(S.prio==='출력시간'){R(A,'J1','wallSpeed',sp(0.8),'1순위가 출력시간이므로 레이어 유지, 외벽만 감속하여 표면 떨림 감소.');R(B,'J1','layerHeight',lh(-0.04),'레이어 높이 하향 시 적층 흔적 최대 감소. 단, 시간 증가.');}
     else{R(A,'J1','layerHeight',lh(-0.04),'레이어 높이 하향 시 적층 흔적 최대 감소.');R(A,'J1','wallSpeed',sp(0.8),'외벽 속도 하향 시 표면 떨림 감소.');R(B,'J1','wallSpeed',sp(0.8),'레이어 유지, 외벽만 감속하여 시간 절감.');}
@@ -1537,7 +1540,7 @@ function onSlice(goal,raw,err){
   var opts=(raw&&Array.isArray(raw.options)?raw.options:[]).map(buildOption).filter(Boolean).slice(0,2);
   opts.forEach(function(o,i){o.id='AB'[i];o.flags=flags(o,c);});
   var xr=(raw&&Array.isArray(raw.rules)?raw.rules:[]).map(function(r){return String(r).toUpperCase();}).filter(function(r){return JUDGE[r];});
-  say('ai',String(raw&&raw.reply||'변경안 생성 실패.').slice(0,400)+(opts.length?'\n하단 창에 제안 '+opts.length+'개 표시.':'')+(xr.length&&!opts.length?'\n판단 기준 '+xr.map(function(r){return r+' '+JUDGE[r][0];}).join(' · '):''),'slice');
+  say('ai',String(raw&&raw.reply||'변경안 생성 실패.').slice(0,400)+(opts.length?(openMenu(false),'\n하단 창에 제안 '+opts.length+'개 표시.'):'')+(xr.length&&!opts.length?'\n판단 기준 '+xr.map(function(r){return r+' '+JUDGE[r][0];}).join(' · '):''),'slice');
   if(opts.length){var rec=String(raw.recommended||'A');S.slice.proposal={goal:goal,options:opts,constraints:c,recommended:opts.some(function(o){return o.id===rec;})?rec:'A',evidence:String(raw.evidence||'').slice(0,160)};S.slice.picked=S.slice.proposal.recommended;S.slice.status='proposed';}
   else S.slice.status='idle';
   render();
@@ -1560,7 +1563,7 @@ function approveSlice(){
   var entry={id:Date.now(),at:new Date().toISOString(),goal:S.slice.proposal.goal,option:o.title,changes:o.changes.map(function(c){return {key:c.key,from:S.settings[c.key],to:c.to};}),rating:null,memo:''};
   S.settings=Object.assign({},o.after);S.base={timeMin:Math.round(o.est.timeMin),grams:r1(o.est.grams),vol:analyze(S.model).vol};
   S.history.unshift(entry);S.slice.undo={settings:before,base:{timeMin:Math.round(e0.timeMin),grams:r1(e0.grams),vol:S.base.vol},entryId:entry.id};S.slice.status='applied';
-  say('notice','승인 설정 반영 완료. 슬라이서에 동일 값 입력 및 장비 확인 후 직접 출력 요망.','slice');
+  say('notice','승인 설정을 앱에 반영 완료. Bambu Studio에는 아직 미반영 — 동일 값 '+o.changes.length+'개 직접 입력 및 장비 확인 후 출력 요망.','slice');
   save();render();syncLeft();
 }
 function undoSlice(){
@@ -1690,7 +1693,8 @@ function renderProposal(){
     var btn,note;
     if(st==='proposed'){btn='<button type="button" class="key" data-act="keep">기존 설정 유지</button><button type="button" class="key go" data-act="review">변경안 검토</button>';note=S.slice.kept?'기존 설정 유지함.':'검토 선택 시 선택 제안 기준으로 시간 · 소재량 재계산.';}
     else if(st==='reviewing'){btn='<button type="button" class="key warn" data-act="reject">거부</button><button type="button" class="key go" data-act="approve">승인 후 반영</button>';note='재계산 결과 '+fmtTime(o.est.timeMin)+' · '+r1(o.est.grams)+'g'+(o.flags.length?' · '+o.flags.join(', '):'')+' (추정)';}
-    else{btn='<span class="tag ok">반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='설정 반영 완료. 출력은 장비 확인 후 직접 시작 요망. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
+    else{var rf={sphere:pvSphere,plate:pvPlate,clicker:pvClick,tag:pvTag}[S.model.kind],rr=rf?rf(S.settings):null,left=[];if(modelFix())left.push('모델 수정 필요(X7)');if(rr&&!rr.ok)left.push('예상 결과 「'+rr.t+'」');
+      btn='<span class="tag ok">앱에 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값만 변경. Bambu Studio에 위 '+o.changes.length+'개 값 직접 입력 필요.'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
     $('pdet').innerHTML='<div class="card" aria-label="제안 '+nOf(o)+' 내용"><div class="card-h"><span class="lbl">제안 '+nOf(o)+' · '+(o.changes.some(function(c){return c.edited;})?'직접 고친 안 (AI 원안: '+esc(o.title)+')':esc(o.title))+'</span></div><div class="card-b">'+
       (modelFix()?'<div class="warnbox mfix" role="note"><span class="lbl">설정으로 해결 불가 · 모델 수정 필요 · X7</span><span>'+esc(modelFix())+'</span></div>':'')+'<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (W.length?'<div class="warnbox" role="alert"><span class="lbl">AI 결과 확인 필요 · '+W.length+'곳</span>'+W.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<span class="note">값은 상단 표에서 즉시 수정 가능. 수정 값 기준으로 시간 · 소재량 재계산.</span></div>':'')+
@@ -1780,17 +1784,17 @@ function pvPanel(x,label,o){return '<g transform="translate('+x+',0)"><text clas
   return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'<text class="'+(o.ok?'ok':'bad')+'" x="80" y="'+(o.t2?180:186)+'" text-anchor="middle">'+esc(o.t)+'</text>'+(o.t2?'<text class="sub" x="80" y="194" text-anchor="middle">'+esc(o.t2)+'</text>':'')+'</g>';}
 function previewSvg(s0,s1,n){var a0,a1;
   var k=S.model.kind,f={sphere:pvSphere,plate:pvPlate,clicker:pvClick,tag:pvTag}[k];if(!f)return '';
-  return '<svg viewBox="0 0 340 170" role="img" aria-label="현재 설정과 제안 '+n+'의 결과를 비교한 원리 그림">'+pvPanel(0,'현재',a0=f(s0))+'<path d="M163 100 h12 m-5 -5 l5 5 l-5 5" stroke="#68BC37" stroke-width="1.5" fill="none"/>'+pvPanel(180,'제안 '+n,a1=f(s1))+'</svg><div class="pv-leg">'+pvLeg('현재',a0)+pvLeg('제안 '+n,a1)+'</div>';
+  return '<svg viewBox="0 0 340 170" role="img" aria-label="현재 설정과 제안 '+n+'의 결과를 비교한 원리 그림">'+pvPanel(0,'현재',a0=f(s0))+'<path d="M163 100 h12 m-5 -5 l5 5 l-5 5" stroke="#68BC37" stroke-width="1.5" fill="none"/>'+pvPanel(180,'제안 '+n,a1=f(s1))+'</svg><div class="pv-leg">'+pvLeg('현재',a0)+pvLeg('제안 '+n+' · 예상',a1)+'</div>';
 }
 function pvSphere(s){
-  var cx=80,cy=92,R=56,st=Math.max(2.4,Math.min(12,s.layerHeight*30)),g='';
+  var fl=S.model.flat||0,cx=80,cy=fl?84:92,R=56,yb=fl?R*fl:R,st=Math.max(2.4,Math.min(12,s.layerHeight*30)),g='';
   if(s.support!=='none'){g+='<g class="supp">';
     if(s.support==='normal'){for(var x=cx-R+10;x<=cx+R-10;x+=7){var dy=Math.sqrt(Math.max(0,R*R-(x-cx)*(x-cx)));if(dy<R*0.92)g+='<line x1="'+x+'" y1="166" x2="'+x+'" y2="'+(cy+dy).toFixed(1)+'"/>';}}
     else{g+='<line x1="'+cx+'" y1="166" x2="'+cx+'" y2="150"/>';[-38,-22,22,38].forEach(function(o){var dy=Math.sqrt(Math.max(0,R*R-o*o));g+='<line x1="'+cx+'" y1="150" x2="'+(cx+o)+'" y2="'+(cy+dy+1).toFixed(1)+'"/>';});}
     g+='</g>';}
-  g+='<line class="bed" x1="10" y1="166" x2="150" y2="166"/>';
+  g+='<line class="bed" x1="10" y1="'+(fl?cy+yb:166).toFixed(1)+'" x2="150" y2="'+(fl?cy+yb:166).toFixed(1)+'"/>';
   g+='<circle class="lay" cx="'+(cx-30)+'" cy="'+(cy-R+8)+'" r="11"/><circle class="lay" cx="'+(cx+30)+'" cy="'+(cy-R+8)+'" r="11"/>';
-  for(var y=-R;y<R;y+=st){var mid=Math.min(R-0.01,Math.abs(y+st/2)),hw=Math.sqrt(R*R-mid*mid);g+='<rect class="lay" x="'+(cx-hw).toFixed(1)+'" y="'+(cy+y).toFixed(1)+'" width="'+(hw*2).toFixed(1)+'" height="'+st.toFixed(1)+'"/>';}
+  for(var y=-R;y<yb;y+=st){var mid=Math.min(R-0.01,Math.abs(y+st/2)),hw=Math.sqrt(R*R-mid*mid);g+='<rect class="lay" x="'+(cx-hw).toFixed(1)+'" y="'+(cy+y).toFixed(1)+'" width="'+(hw*2).toFixed(1)+'" height="'+Math.min(st,yb-y).toFixed(1)+'"/>';}
   g+='<circle class="eye" cx="'+(cx-17)+'" cy="'+(cy-4)+'" r="4"/><circle class="eye" cx="'+(cx+17)+'" cy="'+(cy-4)+'" r="4"/>';
   return {g:g,t:'층 계단 '+s.layerHeight.toFixed(2)+'mm',t2:s.support==='normal'?'서포트 자국 많음':s.support==='tree'?'서포트 자국 적음':'서포트 없음',ok:s.layerHeight<=0.20&&s.support!=='normal'};
 }
@@ -1826,7 +1830,7 @@ function pvTag(s){
     for(i=0;i<w;i++)g+='<circle class="ring" cx="42" cy="106" r="'+(8+i*2.4)+'"/>';
     g+='<circle class="holeC" cx="42" cy="106" r="7"/>';
     g+='<text class="sub" x="80" y="58" text-anchor="middle">눕혀서 출력</text>';}
-  var r=tagRisk(s);return {g:g,t:r>=2?'갈라질 위험 높음':r>=1?'갈라질 위험 보통':'고리 튼튼함',t2:(up?'층이 고리를 가로지름':'고리가 한 층 안에서 이어짐')+' · 벽 '+s.wallLoops+'겹 · '+s.nozzleTemp+'°C',ok:r<1};
+  var r=tagRisk(s);return {g:g,t:r>=2?'갈라질 위험 높음':r>=1?'갈라질 위험 보통':'갈라질 위험 낮음',t2:(up?'층이 고리를 가로지름':'고리가 한 층 안에서 이어짐')+' · 벽 '+s.wallLoops+'겹 · '+s.nozzleTemp+'°C',ok:r<1};
 }
 function drawKind(r){
   var m=S.model,s=S.settings,w=r.width,h=r.height,cx=w/2,cy=h/2;
@@ -1975,7 +1979,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(d.cmd!=null){decideCmd(+d.cmd,d.ok==='1');}
   else if(d.prev!=null){var i=+d.prev;S.mod.preview=S.mod.preview===i?null:i;renderProposal();if(VIEW!=='keyring')setView('keyring');else drawModel();}
   else if(d.rev!=null){revertTo(+d.rev);}
-  else if(d.job){loadJob(d.job);}
+  else if(d.job){loadJob(d.job);openMenu(false);}
   else if(d.act==='loadhist'){var n=addSampleHist();save();syncLeft();setNav('log');dataNote(n?'예시 기록 '+n+'건 입력 완료. 「예시」 표시 부착.':'예시 기록 기입력 상태.');}
   else if(d.act==='clearsample'){var b=S.history.length;S.history=S.history.filter(function(h){return !h.sample;});save();syncLeft();dataNote(b-S.history.length?'예시 기록 '+(b-S.history.length)+'건 제거 완료. 직접 누적한 기록은 유지.':'제거할 예시 기록 없음.');}
   else if(d.act==='exportrec'){exportRecords();}
@@ -2162,9 +2166,9 @@ var UTT={
     crit:'가는 글자를 살리는 변경(아라크네, 또는 레이어 0.16mm 이하 + 외벽 100mm/s 이하)을 승인해 반영하면 성공. AI가 \'맨 아래 0.3mm 줄은 모델을 고쳐야 한다\'고 안내함. 과제 종료 후 참여자에게 \'맨 아래 줄은 어떻게 될까요?\'라고 질문하여, 안내 내용의 이해 및 설명 가능 여부 기록 요망.',memo:'예: AI의 0.3mm 줄 안내를 읽고 모델 수정이 필요하다고 설명함',
     check:function(s){var ok=gv(s,'wallGen')==='arachne'||(s.layerHeight<=0.16&&s.wallSpeed<=100);return [ok,ok?'가는 글자 보존 설정 반영 (판독 가능 줄 '+plateRead(s).rows.filter(Boolean).length+'/4)':'글자 선명도 관련 변경 미반영'];}},
   T3:{job:'ut-t3',title:'구 피규어 층 계단',sample:'0.28mm · 일반 서포트로 출력해 곡면에 층 계단이 보이는 피규어',
-    scenario:'선물용 동그란 캐릭터 피규어를 뽑았더니, 지금 손에 든 것처럼 곡면에 층 계단이 눈에 띄어요. 내일까지 여러 개를 더 뽑아야 해서 출력시간이 지금보다 30% 넘게 늘면 안 돼요. 이 조건에 맞게 출력 설정을 정해 주세요.',
-    crit:'레이어를 0.20mm 이하로 낮추면서 예상 출력시간 증가가 30% 이내인 설정을 반영하면 성공.',memo:'예: 조건 충족 표시를 보고 제안을 골랐음',
-    check:function(s){var tr=UT.trial,p=tr?(S.base.timeMin/tr.startBase.timeMin-1)*100:0,ok=s.layerHeight<=0.20&&p<=30.5;return [ok,'레이어 '+s.layerHeight.toFixed(2)+'mm · 예상 시간 '+(p>=0?'+':'')+Math.round(p)+'%'+(ok?' · 조건 충족':' · 조건 미충족')];}},
+    scenario:'선물용 동그란 캐릭터 피규어를 뽑았더니, 지금 손에 든 것처럼 곡면에 층 계단이 눈에 띄어요. 내일까지 여러 개를 더 뽑아야 해서 출력시간이 지금보다 40% 넘게 늘면 안 돼요. 이 조건에 맞게 출력 설정을 정해 주세요.',
+    crit:'레이어를 0.20mm 이하로 낮추면서 예상 출력시간 증가가 40% 이내인 설정을 반영하면 성공.',memo:'예: 조건 충족 표시를 보고 제안을 골랐음',
+    check:function(s){var tr=UT.trial,p=tr?(S.base.timeMin/tr.startBase.timeMin-1)*100:0,ok=s.layerHeight<=0.20&&p<=40.5;return [ok,'레이어 '+s.layerHeight.toFixed(2)+'mm · 예상 시간 '+(p>=0?'+':'')+Math.round(p)+'%'+(ok?' · 조건 충족':' · 조건 미충족')];}},
   T4:{job:'ut-t4',title:'클리커 끼임',sample:'보정 없이 출력해 버튼이 끼는 클리커(하우징 + 버튼)',
     scenario:'클리커를 버튼과 몸통 두 부품으로 출력해 조립했는데, 지금 손에 든 것처럼 버튼이 끼어서 눌리지 않아요. 모델 파일은 고칠 수 없는 상황이에요. 버튼이 부드럽게 눌리도록 출력 설정을 정해 주세요.',
     crit:'틈을 넓히는 변경(구멍 XY 보정 +, 첫 레이어 보정)을 반영해 실제 틈 추정이 0.02mm 이상이면 성공.',memo:'예: 모델링 유닛으로 먼저 요청했다가 슬라이싱으로 바꿨음',
