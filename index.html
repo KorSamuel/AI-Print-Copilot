@@ -784,7 +784,7 @@ var ADV={
   ['고급 설정',[['iov','내부채움/벽 중첩','num','%',15],['idir','내부채움 방향','num','°',45],['bdir','브릿지 방향','num','°',0],['imin','최소 내부채움 임계값','num','mm²',15],['icomb','내부채움 결합','chk','',false],['narrow','좁은 내부 솔리드 채우기 감지','chk','',true],['tsub','상단 표면 하위 패턴','sel','',['모노토닉','직선']],['vchk','수직 쉘 두께 확인','sel','',['활성화','비활성화']],['float','공중 부양 수직 껍질 감지','chk','',true],['fsp','드문 채움 필라멘트','sel','',['기본값']],['fso','솔리드 인필 필라멘트','sel','',['기본값']],['fw','벽 필라멘트','sel','',['기본값']]]]
  ],
  '속도':[
-  ['첫 레이어 속도',[['s0','초기 레이어','num','mm/s',50],['s0i','첫 레이어 내부채움','num','mm/s',105]]],
+  ['첫 레이어 속도',[['s0','초기 레이어','num','mm/s',null,'firstSpeed'],['s0i','첫 레이어 내부채움','num','mm/s',105]]],
   ['출력 속도',[['so','외벽','num','mm/s',null,'wallSpeed'],['si','내벽','num','mm/s',150],['ssm','작은 둘레','num','%',50],['ssmt','작은 경계 임계값','num','mm',0],['ssp','내부채움 (드문)','num','mm/s',200],['sso','내부채움 (솔리드)','num','mm/s',200],['svs','수직 껍질 속도','num','%',80],['stop','상단면','num','mm/s',150],['ovs','오버행 구간 감속','chk','',true],['ov10','오버행 속도 10%','num','mm/s',60],['ov25','오버행 속도 25%','num','mm/s',30],['ov50','오버행 속도 50%','num','mm/s',10],['ov75','오버행 속도 75%','num','mm/s',10],['ov100','오버행 속도 100%','num','mm/s',10],['shgt','높이별 감속','chk','',false],['sbr','브릿지','num','mm/s',50],['sgap','간격 내부채움','num','mm/s',250],['ssup','서포트','num','mm/s',150],['ssupi','서포트 접촉면','num','mm/s',80]]],
   ['이동 속도',[['trav','이동','num','mm/s',500]]]
  ],
@@ -792,16 +792,18 @@ var ADV={
   ['서포트',[['sup','서포트 유형','sup','',null,'support']]]
  ],
  '기타':[
-  ['온도',[['tmp','노즐 온도','num','°C',null,'nozzleTemp']]]
+  ['온도',[['tmp','노즐 온도','num','°C',null,'nozzleTemp'],['btmp','베드 온도 · 첫 레이어','num','°C',null,'bedTemp']]],
+  ['브림',[['brimt','브림 유형','sel','',['자동','바깥쪽만','안쪽만','안팎 모두','마우스 귀','없음']],['brimw','브림 폭','num','mm',null,'brim']]]
  ]
 };
 var ADVNOTE={'서포트':'서포트 탭 세부 항목 미캡처로 유형만 연결함.','기타':'노즐 온도는 필라멘트 설정 값임. 기타 탭 항목 미캡처.'};
-var LABEL={layerHeight:'레이어 높이',wallSpeed:'외벽 속도',infill:'인필',wallLoops:'벽 루프',support:'서포트',nozzleTemp:'노즐 온도',orient:'출력 방향',wallGen:'벽 생성 방식',lineWidth:'외벽 선폭',xyHole:'구멍 XY 보정',elefant:'첫 레이어 보정'};
-var KEYS=['layerHeight','wallSpeed','infill','wallLoops','support','nozzleTemp','orient','wallGen','lineWidth','xyHole','elefant'];
+var LABEL={layerHeight:'레이어 높이',wallSpeed:'외벽 속도',infill:'인필',wallLoops:'벽 루프',support:'서포트',nozzleTemp:'노즐 온도',orient:'출력 방향',wallGen:'벽 생성 방식',lineWidth:'외벽 선폭',xyHole:'구멍 XY 보정',elefant:'첫 레이어 보정',brim:'브림 폭',firstSpeed:'첫 레이어 속도',bedTemp:'베드 온도',bedLevel:'출력 전 베드 레벨링'};
+var KEYS=['layerHeight','wallSpeed','infill','wallLoops','support','nozzleTemp','orient','wallGen','lineWidth','xyHole','elefant','brim','firstSpeed','bedTemp','bedLevel'];
 var SUP={none:'없음',tree:'트리',normal:'일반'};
 var WGEN={classic:'클래식',arachne:'아라크네'};
-var TXT={support:SUP,wallGen:WGEN}; /* 숫자가 아닌 설정 */
-var DEF={orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15};
+var LEVEL={off:'끔',on:'켬'};
+var TXT={support:SUP,wallGen:WGEN,bedLevel:LEVEL}; /* 숫자가 아닌 설정 */
+var DEF={orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15,brim:0,firstSpeed:50,bedTemp:55,bedLevel:'on'};
 function fillDef(o){for(var k in DEF)if(o[k]==null)o[k]=DEF[k];return o;}
 function gv(o,k){return o&&o[k]!=null?o[k]:DEF[k];}
 var SUPDESC={none:'받침대 없이 출력',tree:'닿는 면이 작아 떼기 쉬움',normal:'넓게 받쳐 안정적'};
@@ -843,6 +845,9 @@ var JUDGE={
   X6:['범위 밖은 검증 전 표시','A1 · PLA 외 소재 · 장비는 변경안은 제시하되 미검증 상태임을 명시.'],
   C1:['작업자 지시값 우선','작업자가 설정값을 직접 지시하면 그 값을 제안 1로, 판단 기준에 따른 안을 제안 2로 함께 제시. 허용 범위 밖 값은 자동 조정 후 표시.'],
   X7:['노즐보다 가는 형상은 모델로','노즐 최소 벽 폭(노즐의 약 85%)보다 가는 형상은 설정으로 원래 굵기 구현 불가. 해당 부분은 모델 수정 필요성 명시.'],
+  J12:['작은 바닥 면은 브림으로','바닥 접촉 면적이 작거나 가는 부분만 베드에 닿으면 출력 중 떨어지기 쉬움. 바깥쪽 브림 3–5mm로 접촉 면을 넓힘. 구멍 안쪽 브림은 끼워 맞춤을 막으므로 쓰지 않음.'],
+  J13:['첫 레이어는 천천히 · 따뜻하게','첫 레이어 속도를 30mm/s 안팎으로 낮추고 베드 온도를 5°C 올리면 바닥 접착이 좋아짐.'],
+  J14:['떨어졌다면 레벨링부터 다시','출력 중 떨어진 적이 있으면 출력 전 자동 베드 레벨링을 켜서 노즐 높이를 다시 맞춤.'],
   H1:['장비 원인 함께 점검','출력 품질 문제는 설정이 아니라 장비 상태(베드 레벨링·Z 오프셋, 노즐 막힘·마모, 핫엔드 히터·서미스터 고정 나사, 쿨링 팬, 벨트·Z축, 필라멘트 습기) 때문일 수 있음. 설정 제안과 함께 증상별로 확인할 장비 항목을 제시하고, 장비가 원인이면 설정 보정만으로는 재발함을 알림.']
 };
 function goalCat(g){g=g||'';return /매끈|표면|적층|흔적|결|투박/.test(g)?'smooth':/튼튼|부러|부서|부셔|깨지|깨졌|파손|강도|약해|갈라/.test(g)?'strong':/빨리|빠르|시간 줄|급|시제품/.test(g)?'fast':/아껴|아끼|소재 줄|원가/.test(g)?'save':/글자|글씨|뭉개|선명|디테일|획/.test(g)?'detail':/뻑뻑|빡빡|끼어|끼여|안 눌|공차|헐거|맞물/.test(g)?'fit':/서포트|떼|받침/.test(g)?'support':'';}
@@ -869,11 +874,11 @@ var SAMPLE={
        shape:'구 모양 캐릭터 지름 40mm(귀 2개), 바닥을 45° 지점에서 평평하게 자름(높이 36.5mm), 곡면 전체, 45° 넘는 오버행 없음',
        facts:[['크기','Ø 40 × 높이 36.5 mm'],['아래를 향한 면','45° 넘는 면 없음 · 서포트 불필요'],['곡면','전체 · 층 계단이 잘 보임'],['바닥 접촉','지름 약 28 mm · 평평하게 자름']]},
      settings:{layerHeight:0.28,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15},base:{timeMin:66,grams:12.6}},
-    {id:'ut-t4',prob:'키캡이 청축 스위치에 꽉 끼어 눌린 뒤 올라오지 않는 것',ut:'T4',cat:'fit',name:'T4 · 클리커 키캡 끼임',who:'클리커 키캡 · MX 청축 스위치용',goal:'키캡을 청축에 끼웠더니 꽉 껴서 눌렀다가 안 올라와. 모델은 그대로 두고 설정으로 맞춰 줘.',prio:'품질',
-     model:{kind:'clicker',W:18,D:18,H:7.6,clear:0.10,vol:1010,area:324,minWall:1.17,overhang:0,
-       shape:'MX 1u 키캡 18 × 18 × 7.6mm, 바로 세워 출력(스커트·스템 바닥이 베드에 닿음), 십자 소켓 4.20 × 1.37mm(청축 스템 4.0 × 1.17), 설계 틈 한쪽 0.10mm, 소켓 입구가 첫 레이어',
-       facts:[['키캡','MX 1u · 18 × 18 × 7.6 mm'],['십자 소켓','4.20 × 1.37 mm · 입구가 첫 레이어'],['설계 틈 (공차)','한쪽 0.10 mm'],['스위치','청축 (MX 호환)']]},
-     settings:{layerHeight:0.20,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0},base:{timeMin:14,grams:1.3}},
+    {id:'ut-t4',prob:'키캡을 출력하던 중 바닥이 베드에서 떨어져 층이 밀리고 실패한 것',ut:'T4',cat:'adhere',name:'T4 · 클리커 키캡 출력 실패',who:'클리커 키캡 · MX 청축 스위치용',goal:'키캡을 뽑다가 중간에 베드에서 떨어져서 층이 다 밀렸어. 모델은 그대로 두고 끝까지 붙어 있게 설정을 바꿔 줘.',prio:'품질',
+     model:{kind:'keycap',W:18,D:18,H:7.6,contact:110,clear:0.10,vol:1010,area:110,minWall:1.17,overhang:0,
+       shape:'MX 1u 키캡 18 × 18 × 7.6mm, 바로 세워 출력, 베드에 닿는 면은 두께 1.5mm 스커트 테두리와 Ø5.6 스템뿐(약 110 mm²), 높이에 비해 바닥 접촉이 작아 출력 중 떨어지기 쉬움',
+       facts:[['키캡','MX 1u · 18 × 18 × 7.6 mm'],['바닥 접촉','약 110 mm² · 테두리 1.5 mm + 스템 Ø 5.6'],['출력 방향','세워서 · 스템이 바닥'],['스위치','청축 (MX 호환)']]},
+     settings:{layerHeight:0.20,wallSpeed:200,infill:15,wallLoops:2,support:'none',nozzleTemp:220,orient:0,wallGen:'classic',lineWidth:0.42,xyHole:0,elefant:0.15,brim:0,firstSpeed:50,bedTemp:55,bedLevel:'off'},base:{timeMin:14,grams:1.3}},
     {id:'goods',name:'굿즈 키링 · 표면',who:'학과 굿즈 50개 · 판매용',goal:'옆면에 적층 흔적이 보여. 매끈하게 하되 출력시간 증가는 30% 이내로.',prio:'품질',
      model:{W:50,H:30,T:3,corner:5,hole:4,holeOff:6,fillet:0.5,chamfer:0,text:'KMU',textDepth:0.6},settings:STD,base:{timeMin:23,grams:4.3}},
     {id:'bag',name:'가방 고리 · 강도',who:'가방에 다는 고리 · 두 번 부러짐',goal:'가방에 단 고리 부분이 두 번이나 부러졌어. 더 튼튼하게.',prio:'품질',
@@ -941,7 +946,7 @@ function validRec(h){
   return {id:String(h.id||('r'+d.getTime()+'-'+(hs>>>0).toString(36))),at:d.toISOString(),goal:h.goal.trim().slice(0,200),option:String(h.option||'가져온 기록'),changes:ch.slice(0,6),rating:['좋음','보통','나쁨'].indexOf(h.rating)>=0?h.rating:null,memo:String(h.memo||'').slice(0,200)};
 }
 /* CSV: date,goal,setting,from,to,rating,memo — 변경 하나에 한 줄, 같은 date+goal은 한 기록으로 묶는다 */
-var CSVKEY={'레이어 높이':'layerHeight','외벽 속도':'wallSpeed','인필':'infill','벽 루프':'wallLoops','서포트':'support','노즐 온도':'nozzleTemp','출력 방향':'orient','벽 생성 방식':'wallGen','외벽 선폭':'lineWidth','구멍 XY 보정':'xyHole','첫 레이어 보정':'elefant'};
+var CSVKEY={'레이어 높이':'layerHeight','외벽 속도':'wallSpeed','인필':'infill','벽 루프':'wallLoops','서포트':'support','노즐 온도':'nozzleTemp','출력 방향':'orient','벽 생성 방식':'wallGen','외벽 선폭':'lineWidth','구멍 XY 보정':'xyHole','첫 레이어 보정':'elefant','브림 폭':'brim','첫 레이어 속도':'firstSpeed','베드 온도':'bedTemp','출력 전 베드 레벨링':'bedLevel'};
 function parseCsv(t){
   var rows=[],row=[],f='',q=false;t=t.replace(/^﻿/,'');
   for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
@@ -973,12 +978,12 @@ function exportRecords(){
   var url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);dataNote('기록 다운로드 완료.');
 }
 function jobBtns(){return SAMPLE.jobs.map(function(j){return '<button type="button" class="scn" data-job="'+j.id+'"><b>'+esc(j.name)+'</b><span>'+esc(j.who)+'</span><span class="num">'+dimText(j.model)+' · '+fmtTime(j.base.timeMin)+' · '+j.base.grams+'g</span></button>';}).join('');}
-function dimText(m){if(m.kind==='sphere')return 'Ø'+m.D+'mm';if(m.kind==='clicker')return m.W+'×'+m.D+'×'+m.H+'mm';return m.W+'×'+m.H+'×'+m.T+'mm';}
+function dimText(m){if(m.kind==='sphere')return 'Ø'+m.D+'mm';if(m.kind==='clicker'||m.kind==='keycap')return m.W+'×'+m.D+'×'+m.H+'mm';return m.W+'×'+m.H+'×'+m.T+'mm';}
 function dataNote(t){var el=document.getElementById('dataNote');if(el)el.textContent=t;}
 
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function fmtVal(k,v){if(v==null||v==='')return '—';if(k==='layerHeight')return Number(v).toFixed(2)+'mm';if(k==='wallSpeed')return Math.round(v)+'mm/s';if(k==='infill')return Math.round(v)+'%';if(k==='wallLoops')return Math.round(v)+'개';if(k==='support')return SUP[v]||v;if(k==='nozzleTemp')return Math.round(v)+'°C';if(k==='orient')return Number(v)>=45?'세워서 90°':'눕혀서 0°';if(k==='wallGen')return WGEN[v]||v;if(k==='lineWidth'||k==='elefant')return Number(v).toFixed(2)+'mm';if(k==='xyHole')return (v>0?'+':'')+Number(v).toFixed(2)+'mm';return String(v);}
+function fmtVal(k,v){if(v==null||v==='')return '—';if(k==='layerHeight')return Number(v).toFixed(2)+'mm';if(k==='wallSpeed')return Math.round(v)+'mm/s';if(k==='infill')return Math.round(v)+'%';if(k==='wallLoops')return Math.round(v)+'개';if(k==='support')return SUP[v]||v;if(k==='nozzleTemp')return Math.round(v)+'°C';if(k==='orient')return Number(v)>=45?'세워서 90°':'눕혀서 0°';if(k==='wallGen')return WGEN[v]||v;if(k==='lineWidth'||k==='elefant')return Number(v).toFixed(2)+'mm';if(k==='xyHole')return (v>0?'+':'')+Number(v).toFixed(2)+'mm';if(k==='brim')return Number(v)>0?Math.round(v)+'mm (바깥쪽)':'없음';if(k==='firstSpeed')return Math.round(v)+'mm/s';if(k==='bedTemp')return Math.round(v)+'°C';if(k==='bedLevel')return LEVEL[v]||v;return String(v);}
 function fmtTime(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?h+'h'+(r<10?'0':'')+r+'m':r+'m';}
 function pct(a,b){var p=Math.round((a/b-1)*100);return (p>0?'+':'')+p+'%';}
 function r1(x){return Math.round(x*10)/10;}
@@ -1040,9 +1045,11 @@ function estimate(s,model){
   var t=b.timeMin*vr*Math.pow(s0.layerHeight/s.layerHeight,0.9)*(0.4*(s0.wallSpeed/s.wallSpeed)+0.6)*(1+0.5*(s.infill-s0.infill)/100)*(1+0.07*(s.wallLoops-s0.wallLoops))*((1+SUPT[s.support])/(1+SUPT[s0.support]))*((s.orient==90?1.3:1)/(s0.orient==90?1.3:1));
   t*=((0.6+0.4*0.42/gv(s,'lineWidth'))/(0.6+0.4*0.42/gv(s0,'lineWidth')))*((gv(s,'wallGen')==='arachne'?1.03:1)/(gv(s0,'wallGen')==='arachne'?1.03:1));
   var g=b.grams*vr*(1+0.55*(s.infill-s0.infill)/100)*(1+0.08*(s.wallLoops-s0.wallLoops))*((1+SUPG[s.support])/(1+SUPG[s0.support]))*((s.orient==90?1.05:1)/(s0.orient==90?1.05:1));
+  var bm=gv(s,'brim')-gv(s0,'brim'),fs=gv(s,'firstSpeed'),fs0=gv(s0,'firstSpeed');
+  t+=0.35*bm+b.timeMin*0.06*(50/fs-50/fs0)+3*((gv(s,'bedLevel')==='on'?1:0)-(gv(s0,'bedLevel')==='on'?1:0));g+=0.12*bm;
   return {timeMin:Math.max(1,t),grams:Math.max(0.5,g)};
 }
-function limits(){var n=parseFloat(S.profile.nozzle)||0.4,tr=TEMP[S.profile.material]||[180,260];return {layerHeight:[0.04,Math.round(n*0.75*100)/100],wallSpeed:[20,300],infill:[0,100],wallLoops:[1,6],nozzleTemp:tr,orient:[0,90],lineWidth:[Math.round(n*0.75*100)/100,Math.round(n*1.5*100)/100],xyHole:[-0.3,0.3],elefant:[0,0.3]};}
+function limits(){var n=parseFloat(S.profile.nozzle)||0.4,tr=TEMP[S.profile.material]||[180,260];return {layerHeight:[0.04,Math.round(n*0.75*100)/100],wallSpeed:[20,300],infill:[0,100],wallLoops:[1,6],nozzleTemp:tr,orient:[0,90],lineWidth:[Math.round(n*0.75*100)/100,Math.round(n*1.5*100)/100],xyHole:[-0.3,0.3],elefant:[0,0.3],brim:[0,10],firstSpeed:[10,100],bedTemp:({PLA:[45,70],PETG:[60,90],ABS:[80,110],TPU:[30,60]})[S.profile.material]||[40,110]};}
 function rnd(k,v){if(k==='layerHeight'||k==='lineWidth'||k==='xyHole'||k==='elefant')return Math.round(v*100)/100;if(k==='orient')return v>=45?90:0;return Math.round(v);}
 
 /* R8: range enforcement */
@@ -1057,7 +1064,7 @@ function clean(ch){
   return {key:ch.key,to:v,reason:String(ch.reason).slice(0,240),asked:asked,clamped:!TXT[ch.key]&&Math.abs(asked-v)>1e-9,rule:JUDGE[rule]?rule:''};
 }
 /* AI 오류: 그럴듯하지만 틀릴 수 있는 결과를 찾아 확인할 곳으로 알린다 */
-var KEYWORD={layerHeight:['레이어','층','적층','표면','매끈','결'],wallSpeed:['속도','떨림','외벽','시간','빠르','느리'],infill:['인필','채움','내부','강도','튼튼','무게','소재','부러'],wallLoops:['벽','루프','강도','튼튼','부러','두께'],support:['서포트','받침','떼','처짐','오버행','아래'],nozzleTemp:['온도','들러붙','접착','실','녹'],orient:['방향','세우','세워','눕','층','90'],wallGen:['아라크네','벽 생성','가는','글자','획','얇은'],lineWidth:['선폭','라인','폭','글자','획','가는'],xyHole:['구멍','보정','끼','공차','틈','빡빡','뻑뻑','치수'],elefant:['첫 레이어','코끼리','바닥','퍼짐','보정','끼','틈']};
+var KEYWORD={layerHeight:['레이어','층','적층','표면','매끈','결'],wallSpeed:['속도','떨림','외벽','시간','빠르','느리'],infill:['인필','채움','내부','강도','튼튼','무게','소재','부러'],wallLoops:['벽','루프','강도','튼튼','부러','두께'],support:['서포트','받침','떼','처짐','오버행','아래'],nozzleTemp:['온도','들러붙','접착','실','녹'],orient:['방향','세우','세워','눕','층','90'],wallGen:['아라크네','벽 생성','가는','글자','획','얇은'],lineWidth:['선폭','라인','폭','글자','획','가는'],xyHole:['구멍','보정','끼','공차','틈','빡빡','뻑뻑','치수'],elefant:['첫 레이어','코끼리','바닥','퍼짐','보정','끼','틈'],brim:['브림','바닥','접촉','들뜸','떨어','붙'],firstSpeed:['첫 레이어','속도','천천히','붙','안착'],bedTemp:['베드','온도','붙','접착','안착'],bedLevel:['레벨링','캘리브레이션','노즐 높이','첫 레이어','안착']};
 function warns(opt){
   var w=[],e0=estimate(S.settings);
   opt.changes.forEach(function(c){
@@ -1077,12 +1084,13 @@ function warns(opt){
   if(S.prio==='소재량'&&opt.est.grams>e0.grams*1.02)w.push('1순위가 소재량이나 본 안은 소재 '+pct(opt.est.grams,e0.grams)+' 증가.');
   return w;
 }
-var UNIT={layerHeight:'mm',wallSpeed:'mm/s',infill:'%',wallLoops:'개',nozzleTemp:'°C',orient:'°',lineWidth:'mm',xyHole:'mm',elefant:'mm'};
+var UNIT={layerHeight:'mm',wallSpeed:'mm/s',infill:'%',wallLoops:'개',nozzleTemp:'°C',orient:'°',lineWidth:'mm',xyHole:'mm',elefant:'mm',brim:'mm',firstSpeed:'mm/s',bedTemp:'°C'};
 function editCell(k,c){
   if(k==='orient')return '<select class="inp ed" data-edit="orient" aria-label="출력 방향 제안값"><option value="0"'+(c.to==0?' selected':'')+'>눕혀서 0°</option><option value="90"'+(c.to==90?' selected':'')+'>세워서 90°</option></select>';
   if(k==='wallGen')return '<select class="inp ed" data-edit="wallGen" aria-label="벽 생성 방식 제안값">'+Object.keys(WGEN).map(function(o){return '<option value="'+o+'"'+(o===c.to?' selected':'')+'>'+WGEN[o]+'</option>';}).join('')+'</select>';
+  if(k==='bedLevel')return '<select class="inp ed" data-edit="bedLevel" aria-label="출력 전 베드 레벨링 제안값">'+Object.keys(LEVEL).map(function(o){return '<option value="'+o+'"'+(o===c.to?' selected':'')+'>'+LEVEL[o]+'</option>';}).join('')+'</select>';
   if(k==='support')return '<select class="inp ed" data-edit="support" aria-label="서포트 제안값">'+['none','tree','normal'].map(function(o){return '<option value="'+o+'"'+(o===c.to?' selected':'')+'>'+SUP[o]+'</option>';}).join('')+'</select>';
-  var L=limits()[k],st=({layerHeight:0.01,lineWidth:0.01,xyHole:0.01,elefant:0.01,wallSpeed:5,nozzleTemp:5})[k]||1;
+  var L=limits()[k],st=({layerHeight:0.01,lineWidth:0.01,xyHole:0.01,elefant:0.01,wallSpeed:5,nozzleTemp:5,firstSpeed:5,bedTemp:5})[k]||1;
   return '<span class="edw"><input class="inp ed num" type="number" data-edit="'+k+'" value="'+c.to+'" min="'+L[0]+'" max="'+L[1]+'" step="'+st+'" aria-label="'+LABEL[k]+' 제안값"><span class="u">'+UNIT[k]+'</span></span>';
 }
 function editProposal(k,val){
@@ -1111,12 +1119,12 @@ function slicePrompt(goal){
   return ['너는 3D 프린팅 숙련 작업자를 돕는 "AI Print Copilot"의 슬라이싱 유닛이다. 작업자의 품질 목표를 듣고 슬라이서 설정 변경안을 제안한다. 반영은 작업자가 승인한 뒤에 앱이 한다.','',
     '[출력 환경] '+S.profile.printer+' · 노즐 '+S.profile.nozzle+'mm · '+S.profile.material,
     '[모델 형상] '+shapeLine(),
-    '[현재 설정] layerHeight='+s.layerHeight+', wallSpeed='+s.wallSpeed+', infill='+s.infill+', wallLoops='+s.wallLoops+', support='+s.support+', nozzleTemp='+s.nozzleTemp+', orient='+(s.orient||0)+' (0=눕혀서, 90=세워서), wallGen='+gv(s,'wallGen')+', lineWidth='+gv(s,'lineWidth')+', xyHole='+gv(s,'xyHole')+', elefant='+gv(s,'elefant'),
+    '[현재 설정] layerHeight='+s.layerHeight+', wallSpeed='+s.wallSpeed+', infill='+s.infill+', wallLoops='+s.wallLoops+', support='+s.support+', nozzleTemp='+s.nozzleTemp+', orient='+(s.orient||0)+' (0=눕혀서, 90=세워서), wallGen='+gv(s,'wallGen')+', lineWidth='+gv(s,'lineWidth')+', xyHole='+gv(s,'xyHole')+', elefant='+gv(s,'elefant')+', brim='+gv(s,'brim')+', firstSpeed='+gv(s,'firstSpeed')+', bedTemp='+gv(s,'bedTemp')+', bedLevel='+gv(s,'bedLevel'),
     '[예상] 출력시간 '+fmtTime(e.timeMin)+', 소재 '+r1(e.grams)+'g (슬라이서 값 기준 추정)',
     '[최근 출력 기록]',histLines(),'[지금까지 대화]',talk(),
     '[이번 요청] "'+goal+'" / 1순위: '+S.prio,'',
     '규칙:',
-    '- 바꿀 수 있는 키와 범위만: layerHeight '+L.layerHeight[0]+'–'+L.layerHeight[1]+', wallSpeed 20–300, infill 0–100, wallLoops 1–6, support none|tree|normal, nozzleTemp '+L.nozzleTemp[0]+'–'+L.nozzleTemp[1]+', orient 0|90, wallGen classic|arachne, lineWidth '+L.lineWidth[0]+'–'+L.lineWidth[1]+' (외벽 선폭 mm), xyHole -0.3–0.3 (구멍 XY 보정 mm, 양수면 구멍이 커짐), elefant 0–0.3 (첫 레이어 코끼리 발 보정 mm).',
+    '- 바꿀 수 있는 키와 범위만: layerHeight '+L.layerHeight[0]+'–'+L.layerHeight[1]+', wallSpeed 20–300, infill 0–100, wallLoops 1–6, support none|tree|normal, nozzleTemp '+L.nozzleTemp[0]+'–'+L.nozzleTemp[1]+', orient 0|90, wallGen classic|arachne, lineWidth '+L.lineWidth[0]+'–'+L.lineWidth[1]+' (외벽 선폭 mm), xyHole -0.3–0.3 (구멍 XY 보정 mm, 양수면 구멍이 커짐), elefant 0–0.3 (첫 레이어 코끼리 발 보정 mm), brim 0–10 (바깥쪽 브림 폭 mm, 0=없음), firstSpeed 10–100 (첫 레이어 속도 mm/s), bedTemp '+L.bedTemp[0]+'–'+L.bedTemp[1]+' (첫 레이어 베드 온도), bedLevel off|on (출력 전 자동 베드 레벨링).',
     '- 안 두 개 이상: A는 1순위를 지키는 추천안, B는 다른 방식의 대안. 각 안은 현재값과 다른 변경 1–4개. note에 그 안의 요지를 명사형 종결 한 문장(예: \"벽 두께 증가 및 인필 상향.\").',
     '- 모든 변경에 reason: 이 값으로 바꾸면 무엇이 왜 좋아지는지 명사형 종결(~함, ~임, ~감소 등) 한 문장. 출력 기록이나 모델 형상 수치(예: 구멍 둘레 두께, 아래를 향한 면)가 근거가 되면 인용한다.',
     '- 요청에 시간·소재 제한(예: "20% 이내")이 있으면 constraints에 퍼센트 숫자, 없으면 null.',
@@ -1146,11 +1154,12 @@ function modelPrompt(goal){
 /* C1: 설정값 직접 지시 ("벽 4개로", "XY 보정 0.15") 읽기 */
 function parseCmd(goal){
   var g=' '+goal.replace(/,/g,' ')+' ',out=[],N='([+-]?\\d+(?:\\.\\d+)?)';
-  var P=[['elefant','(?:코끼리\\s*발|첫\\s*레이어)\\s*(?:보정)?\\D{0,4}?'+N],['xyHole','(?:구멍\\s*)?(?:XY|xy|X-Y|x-y)\\s*(?:구멍)?\\s*(?:보정|확장)?\\D{0,4}?'+N],
+  var P=[['firstSpeed','첫\\s*레이어\\s*속도\\D{0,4}?'+N],['bedTemp','베드\\s*온도\\D{0,4}?'+N],['brim','브림(?:\\s*폭)?\\D{0,4}?'+N],['elefant','(?:코끼리\\s*발|첫\\s*레이어)\\s*(?:보정)?\\D{0,4}?'+N],['xyHole','(?:구멍\\s*)?(?:XY|xy|X-Y|x-y)\\s*(?:구멍)?\\s*(?:보정|확장)?\\D{0,4}?'+N],
     ['lineWidth','선폭\\D{0,4}?'+N],['wallSpeed','(?:외벽\\s*)?속도\\D{0,4}?'+N],['layerHeight','레이어(?:\\s*높이)?\\D{0,4}?'+N],
     ['infill','인필\\D{0,4}?'+N],['wallLoops','(?:^|[^외])벽(?:\\s*(?:루프|수|개수))?\\D{0,4}?(\\d+)\\s*(?:개|겹|줄)'],['nozzleTemp','(?:노즐\\s*)?온도\\D{0,4}?(\\d{3})']];
   function cut(re){var m=g.match(re);if(m)g=g.replace(m[0],' ');return !!m;}
   P.forEach(function(x){var m=g.match(new RegExp(x[1]));if(m){out.push({key:x[0],to:Number(m[1])});g=g.replace(m[0],' ');}});
+  if(cut(/(?:베드\s*)?레벨링\D{0,4}(켜|켬|하고|해|다시)|캘리브레이션/))out.push({key:'bedLevel',to:'on'});
   if(cut(/아라크네/))out.push({key:'wallGen',to:'arachne'});else if(cut(/클래식/))out.push({key:'wallGen',to:'classic'});
   if(cut(/트리\s*서포트|서포트\D{0,3}트리/))out.push({key:'support',to:'tree'});else if(cut(/일반\s*서포트|서포트\D{0,3}일반/))out.push({key:'support',to:'normal'});else if(cut(/서포트\D{0,4}(없|끄|꺼|빼|제거)/))out.push({key:'support',to:'none'});
   if(cut(/눕혀(서)?\s*(출력|뽑)?\s*(해\s*줘|해\s*주세요|줘|주세요|로)/))out.push({key:'orient',to:0});else if(cut(/세워(서)?\s*(출력|뽑)?\s*(해\s*줘|해\s*주세요|줘|주세요|로)/))out.push({key:'orient',to:90});
@@ -1161,7 +1170,7 @@ function ruleSlice(goal,sub){
   var m=goal.match(/(\d+)\s*%/),c={maxTimePct:/시간/.test(goal)&&m?Number(m[1]):null,maxMaterialPct:/소재|필라멘트/.test(goal)&&m?Number(m[1]):null};
   function lh(d){return Math.max(L.layerHeight[0],Math.min(L.layerHeight[1],Math.round((s.layerHeight+d)*100)/100));}
   function sp(f){return Math.max(20,Math.round(s.wallSpeed*f/5)*5);}
-  function R(list,rule,key,to,reason){if(to===s[key])return;used[rule]=1;list.push({key:key,to:to,reason:reason,rule:rule});}
+  function R(list,rule,key,to,reason){if(to===gv(s,key))return;used[rule]=1;list.push({key:key,to:to,reason:reason,rule:rule});}
   function stop(rule,reply){return {reply:reply,constraints:c,options:[],rules:[rule]};}
   var noteA='',noteB='',titleA='',titleB='',extra='';
   if(!sub){var cmds=parseCmd(goal);if(cmds.length){
@@ -1178,15 +1187,16 @@ function ruleSlice(goal,sub){
   }}
   /* 설정으로 고치지 않는 것 (X1–X4) */
   if(!sub&&/습기|습도|거미줄|뽀글|기포|건조/.test(goal))return stop('X1','습기 문제일 가능성이 있어 설정을 유지하겠습니다. 필라멘트 건조 여부를 먼저 확인하신 뒤 다시 명령해 주시기 바랍니다.');
-  if(!sub&&/막혔|막힘|벨트|레벨링이|소음|노즐 마모|덜컹|이상한 소리/.test(goal))return stop('X2','장비 문제로 판단되어 변경안을 올리지 않았습니다. 노즐 막힘 · 벨트 장력 · 레벨링부터 점검하시기 바랍니다.');
-  if(!sub&&/첫 ?레이어|안 붙|떨어져|들떠/.test(goal)&&kind!=='clicker')return stop('X4','첫 레이어 문제는 베드 상태부터 확인해야 합니다. 베드 세척과 레벨링을 확인하신 뒤 다시 명령해 주시기 바랍니다.');
+  var adhere=/안착|떨어|들떠|들뜸|들뜬|안 붙|붙지|붙어 있|베드에서|밀렸|밀려|탈착|스파게티|흔들/.test(goal)||(S.jobCat==='adhere'&&/레벨링|캘리브레이션|첫 ?레이어|바닥/.test(goal));
+  if(!sub&&!adhere&&/막혔|막힘|벨트|레벨링이|소음|노즐 마모|덜컹|이상한 소리/.test(goal))return stop('X2','장비 문제로 판단되어 변경안을 올리지 않았습니다. 노즐 막힘 · 벨트 장력 · 레벨링부터 점검하시기 바랍니다.');
+  if(!sub&&!adhere&&/첫 ?레이어|안 붙|떨어져|들떠/.test(goal)&&kind!=='clicker'&&kind!=='keycap')return stop('X4','첫 레이어 문제는 베드 상태부터 확인해야 합니다. 베드 세척과 레벨링을 확인하신 뒤 다시 명령해 주시기 바랍니다.');
   var smooth=/매끈|표면|적층|흔적|결|투박|계단|층이 보|줄무늬/.test(goal),strong=/튼튼|부러|부서|부셔|깨지|깨졌|파손|강도|약해|갈라|쪼개/.test(goal),fast=/빨리|빠르|시간 줄|급|시제품/.test(goal),save=/아껴|아끼|소재 줄|원가/.test(goal),sup=/서포트|떼|받침/.test(goal);
   var detail=/글자|글씨|문자|이름|뭉개|뭉쳐|번져|선명|또렷|디테일|가는 선|획/.test(goal);
   var fit=/뻑뻑|빡빡|끼어|끼여|껴|안 올라|낀|안 들어|안 눌|눌리지|눌려지지|작동|헐거|공차|맞물|조립|안 빠|안 맞/.test(goal)||(kind==='clicker'&&/구멍|작아|좁|틈/.test(goal));
-  if(!(smooth||strong||fast||save||sup||detail||fit)&&/구멍|모양|형상|크기|두께를/.test(goal))return stop('X3','모델 형상 문제라 설정 변경으로는 해결할 수 없습니다. 대상을 모델링으로 바꿔 다시 명령해 주시기 바랍니다.');
+  if(!(smooth||strong||fast||save||sup||detail||fit||adhere)&&/구멍|모양|형상|크기|두께를/.test(goal))return stop('X3','모델 형상 문제라 설정 변경으로는 해결할 수 없습니다. 대상을 모델링으로 바꿔 다시 명령해 주시기 바랍니다.');
   /* 문제만 말한 경우: 작업 기록에 적힌 결함을 기준으로 판단 */
   var fromJob=false;
-  if(!(smooth||strong||fast||save||sup||detail||fit)&&S.jobCat){fromJob=true;smooth=S.jobCat==='smooth';strong=S.jobCat==='strong';detail=S.jobCat==='detail';fit=S.jobCat==='fit';}
+  if(!(smooth||strong||fast||save||sup||detail||fit||adhere)&&S.jobCat){fromJob=true;adhere=S.jobCat==='adhere';smooth=S.jobCat==='smooth';strong=S.jobCat==='strong';detail=S.jobCat==='detail';fit=S.jobCat==='fit';}
   /* J8: 같은 목표에서 좋음 평가를 받은 값 먼저 */
   /* J1–J11 */
   if(smooth){
@@ -1245,6 +1255,16 @@ function ruleSlice(goal,sub){
     titleA='글자 선명하게';noteA='레이어 하향, 외벽 감속 및 아라크네 적용.';titleB='시간 아끼는 안';noteB='레이어 유지, 아라크네 및 외벽 속도만 변경.';
     if(S.model.rows){var minW=Math.round(n*0.85*100)/100,bad=S.model.rows.filter(function(w){return w<minW;});
       if(bad.length){used.X7=1;extra+=' 단, '+bad.join(' · ')+'mm 획은 노즐 '+n+'mm의 최소 벽 폭(약 '+minW+'mm)보다 가늘어 설정 변경으로는 원래 굵기를 낼 수 없습니다. 해당 줄은 모델에서 획을 '+minW+'mm 이상으로 수정해야 합니다.';}}
+  }
+  if(adhere){
+    var bA=Math.max(gv(s,'brim'),5),bB=Math.max(gv(s,'brim'),3),bt=Math.min(L.bedTemp[1],gv(s,'bedTemp')+5);
+    R(A,'J12','brim',bA,'바닥 접촉이 약 '+(S.model.contact||'작은')+' mm²로 작아 출력 중 떨어짐. 바깥쪽 브림 '+bA+'mm로 접촉 면 확대. 스템 십자 구멍 안쪽엔 브림 없음.');
+    R(A,'J13','firstSpeed',Math.min(gv(s,'firstSpeed'),30),'첫 레이어 속도 하향으로 선이 베드에 눌려 붙을 시간 확보.');
+    R(A,'J14','bedLevel','on','출력 중 떨어진 이력이 있어 출력 전 자동 레벨링으로 노즐 높이 재보정.');
+    R(B,'J12','brim',bB,'브림 '+bB+'mm만 추가하여 떼어 내는 후가공 최소화.');
+    R(B,'J13','bedTemp',bt,'베드 온도 5°C 상향으로 첫 레이어 접착력 증가.');
+    R(B,'J14','bedLevel','on','출력 전 자동 레벨링으로 노즐 높이 재보정.');
+    titleA='단단히 붙이기';noteA='브림 '+bA+'mm 추가, 첫 레이어 감속 및 출력 전 레벨링.';titleB='가볍게 붙이기';noteB='브림 '+bB+'mm 추가, 베드 온도 상향 및 출력 전 레벨링.';
   }
   if(fit){
     R(A,'J11','xyHole',Math.min(L.xyHole[1],Math.round((s.xyHole+0.1)*100)/100),'구멍 XY 보정을 +'+(Math.round((s.xyHole+0.1)*100)/100).toFixed(2)+'mm 적용 시 십자 소켓 확대로 스위치 스템과의 틈 확보.');
@@ -1549,7 +1569,7 @@ function voice(t,kind,goal){t=String(t);var pick=function(a){return a[Math.floor
     cmd:['알겠습니다! 지시하신 대로 하겠습니다. ','넵, 사령관님, 지시 접수했습니다. '],
     stop:['음… 사령관님, 잠시 확인하겠습니다. ','이런… 이건 설정만의 문제가 아닌 것 같습니다. ','흠, 이건 좀 다릅니다. '],
     fail:['이런, 죄송합니다, 사령관님. ','아… 통신이 좋지 않습니다. ']};
-  var R=[[/부러|파손|쪼개|갈라/,['아이고, 고리가 나갔습니다. ','저런, 고리가 부러졌습니다. ']],[/뭉개|안 읽|선명/,['어디 보자… 글자가 뭉개졌습니다. ','아, 아래 줄이 안 읽힙니다. ']],[/계단|매끈|층 흔적|표면/,['음, 층 계단이 꽤 보입니다. ','곡면이라 계단이 도드라집니다. ']],[/껴|끼|뻑뻑|빡빡|안 올라|안 눌/,['아, 꽉 끼었습니다. ','저런, 걸려서 안 올라옵니다. ']]];
+  var R=[[/떨어|들떠|들뜬|밀렸|밀려|안 붙|붙지|스파게티/,['아이고, 바닥이 떨어졌습니다. ','저런, 출력 중에 밀렸습니다. ']],[/부러|파손|쪼개|갈라/,['아이고, 고리가 나갔습니다. ','저런, 고리가 부러졌습니다. ']],[/뭉개|안 읽|선명/,['어디 보자… 글자가 뭉개졌습니다. ','아, 아래 줄이 안 읽힙니다. ']],[/계단|매끈|층 흔적|표면/,['음, 층 계단이 꽤 보입니다. ','곡면이라 계단이 도드라집니다. ']],[/껴|끼|뻑뻑|빡빡|안 올라|안 눌/,['아, 꽉 끼었습니다. ','저런, 걸려서 안 올라옵니다. ']]];
   var re='';if(kind==='ok'||kind==='cmd'){for(var i=0;i<R.length;i++)if(R[i][0].test(goal||'')){re=pick(R[i][1]);break;}}
   t=pick(O[kind]||O.ok)+re+t;
   t=t.replace(' 단, ',' 아, 그런데 한 가지 걸리는 게 있습니다. ');
@@ -1732,12 +1752,14 @@ function renderLog(){
   $('log').innerHTML=h;updateThink();setTimeout(typeNext,0);
 }
 var HW={
+  adhere:[['베드 레벨링 · 노즐 높이 캘리브레이션','출력 중 떨어졌다면 장비 메뉴에서 캘리브레이션을 다시 실행. 첫 레이어 선이 둥글게 떠 있으면 노즐이 너무 높음.'],['빌드 플레이트 세척','손 기름 · 먼지가 묻으면 작은 바닥은 붙지 않음. 주방세제와 물로 씻고 완전히 말림.'],['플레이트 종류 · 풀','슬라이서의 플레이트 종류가 실제 장착 플레이트와 같은지 확인. 쿨 플레이트면 풀(글루 스틱)을 얇게 바름.']],
   fit:[['베드 레벨링 · Z 오프셋','첫 레이어 선이 납작하게 눌려 옆으로 퍼져 있으면 노즐이 너무 가까움. 자동 레벨링 다시 실행 후 첫 레이어 선이 둥글게 살아 있는지 확인.'],['베드 온도','PLA 베드가 65°C 이상이면 바닥이 퍼지기 쉬움. 55–60°C인지 확인.'],['핫엔드 히터 · 서미스터 고정 나사','나사가 풀리면 노즐 온도가 출렁여 압출량이 흔들림. 출력 중 온도가 ±3°C 넘게 흔들리면 나사 조임 점검.']],
   strong:[['노즐 부분 막힘 · 압출 부족','벽 사이가 비치거나 선이 가늘게 끊기면 압출 부족. 콜드 풀 또는 노즐 교체.'],['핫엔드 히터 · 서미스터 고정 나사','노즐 온도가 낮게 흔들리면 층간 접착이 약해짐. 온도 그래프와 나사 조임 점검.'],['필라멘트 습기','출력 중 딱딱 튀는 소리·기포가 보이면 건조(PLA 50°C · 6시간).']],
   detail:[['노즐 마모 · 찌꺼기','노즐 끝이 닳거나 탄 찌꺼기가 붙으면 가는 획이 뭉개짐. 노즐 청소 · 교체.'],['파트 쿨링 팬','팬이 약하면 작은 글자 모서리가 녹아 뭉개짐. 팬 소리 · 먼지 점검.'],['필라멘트 습기','실 끌림 · 뭉침이 함께 보이면 건조.']],
   smooth:[['Z축 · 리드스크류','층 계단 말고 일정 간격 줄무늬가 반복되면 Z축 이물 · 윤활 점검.'],['벨트 장력','표면 물결 · 고스팅이 보이면 X · Y 벨트 장력 점검.'],['핫엔드 히터 · 서미스터 고정 나사','층 간격이 불규칙하면 온도 출렁임 의심. 나사 조임 점검.']],
   any:[['베드 레벨링 · Z 오프셋','첫 레이어 상태부터 확인.'],['노즐 상태','막힘 · 마모 · 찌꺼기 확인.'],['핫엔드 히터 · 서미스터 고정 나사','출력 중 온도 흔들림 확인.']]};
 function hwCat(goal){goal=goal||'';
+  if(/안착|떨어|들떠|들뜸|들뜬|안 붙|붙지|붙어 있|베드에서|밀렸|밀려|탈착|스파게티/.test(goal))return 'adhere';
   if(/뻑뻑|빡빡|끼어|끼여|껴|안 올라|낀|안 들어|안 눌|눌리지|헐거|공차|맞물|조립|코끼리|첫 레이어|바닥.*퍼/.test(goal))return 'fit';
   if(/글자|글씨|이름|뭉개|뭉쳐|선명|디테일|획/.test(goal))return 'detail';
   if(/튼튼|부러|부서|깨지|파손|강도|갈라|쪼개/.test(goal))return 'strong';
@@ -1773,7 +1795,7 @@ function renderProposal(){
     var btn,note;
     if(st==='proposed'){btn='<button type="button" class="key" data-act="keep">기존 설정 유지</button><button type="button" class="key go" data-act="review">변경안 검토</button>';note=S.slice.kept?'기존 설정 유지함.':'';}
     else if(st==='reviewing'){btn='<button type="button" class="key warn" data-act="reject">거부</button><button type="button" class="key go" data-act="approve">승인 후 반영</button>';note='재계산 결과 '+fmtTime(o.est.timeMin)+' · '+r1(o.est.grams)+'g'+(o.flags.length?' · '+o.flags.join(', '):'')+' (추정)';}
-    else{var rf={sphere:pvSphere,plate:pvPlate,clicker:pvClick,tag:pvTag}[S.model.kind],rr=rf?rf(S.settings):null,left=[];if(modelFix())left.push('모델 수정 필요(X7)');if(rr&&!rr.ok)left.push('예상 결과 「'+rr.t+'」');var hwN=HW[hwCat(P.goal)].length;
+    else{var rf={sphere:pvSphere,plate:pvPlate,clicker:pvClick,keycap:pvAdhere,tag:pvTag}[S.model.kind],rr=rf?rf(S.settings):null,left=[];if(modelFix())left.push('모델 수정 필요(X7)');if(rr&&!rr.ok)left.push('예상 결과 「'+rr.t+'」');var hwN=HW[hwCat(P.goal)].length;
       btn='<span class="tag ok">앱에 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값만 변경. Bambu Studio에 위 '+o.changes.length+'개 값 직접 입력 필요.'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력 전 장비 점검 '+hwN+'가지(H1) 확인 권장.'+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
     $('pdet').innerHTML='<div class="card" aria-label="제안 '+nOf(o)+' 내용"><div class="card-h"><span class="lbl">제안 '+nOf(o)+' · '+(o.changes.some(function(c){return c.edited;})?'직접 고친 안 (AI 원안: '+esc(o.title)+')':esc(o.title))+'</span></div><div class="card-b">'+
       (modelFix()?'<div class="warnbox mfix" role="note"><span class="lbl">설정으로 해결 불가 · 모델 수정 필요 · X7</span><span>'+esc(modelFix())+'</span></div>':'')+hwBox(P.goal)+'<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
@@ -1852,6 +1874,16 @@ function renderFacts(){
 
 /* ---------- 결과 미리보기 · 모델 뷰 (UT 샘플 4종 · 원리 그림, 추정) ---------- */
 var PVN=0;
+function adhEff(s){var m=S.model,per=m.contact?87:120;return ((m.contact||200)+per*gv(s,'brim'))*Math.sqrt(50/gv(s,'firstSpeed'))*(1+(gv(s,'bedTemp')-55)*0.02)*(gv(s,'bedLevel')==='on'?1.3:1);}
+function adhState(a){return a<200?['출력 중 떨어짐',false]:a<300?['모서리 들뜸 위험',false]:['끝까지 고정',true];}
+function pvAdhere(s){
+  var a=adhEff(s),st=adhState(a),bw=Math.min(30,gv(s,'brim')*5),g='<line class="bed" x1="6" y1="162" x2="154" y2="162"/>',tilt=a<200?-9:a<300?-3:0,lift=a<200?10:a<300?3:0;
+  if(bw>0)g+='<rect class="btn" x="'+(40-bw)+'" y="159" width="'+(80+bw*2)+'" height="3"/>';
+  g+='<g transform="rotate('+tilt+' 40 162) translate(0,'+(-lift)+')"><path class="lay" d="M40 162 L52 96 L108 96 L120 162 L112 162 L102 104 L58 104 L48 162 Z"/><rect class="lay" x="74" y="104" width="12" height="58"/></g>';
+  if(a<300)g+='<path class="hit" d="M118 '+(150-lift)+' l6 -8 m-6 8 l-6 -8" stroke-width="2"/><text class="sub" x="132" y="'+(146-lift)+'" text-anchor="middle">들뜸</text>';
+  g+='<text class="sub" x="80" y="26" text-anchor="middle">바닥 고정력 '+Math.round(a)+'</text>';
+  return {g:g,t:st[0],t2:'브림 '+fmtVal('brim',gv(s,'brim'))+' · 첫 레이어 '+gv(s,'firstSpeed')+'mm/s · 레벨링 '+LEVEL[gv(s,'bedLevel')],ok:st[1]};
+}
 function clickEff(s){var m=S.model;return (m.clear||0.15)+gv(s,'xyHole')-Math.max(0,0.2-gv(s,'elefant'))-Math.max(0,gv(s,'nozzleTemp')-210)/10*0.02;}
 function clickState(e){return e<0.02?['끼임 · 안 눌림',false]:e<0.10?['빡빡하지만 눌림',true]:e<=0.30?['부드럽게 눌림',true]:['헐거움',false];}
 function plateRead(s){var n=parseFloat(S.profile.nozzle)||0.4,minW=gv(s,'wallGen')==='arachne'?Math.round(n*0.85*100)/100:gv(s,'lineWidth');
@@ -1862,7 +1894,7 @@ function pvLeg(label,o){return '<div><span class="pl">'+esc(label)+'</span><b cl
 function pvPanel(x,label,o){return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'</g>';
   return '<g transform="translate('+x+',0)"><text class="cap" x="80" y="16" text-anchor="middle">'+label+'</text>'+o.g+'<text class="'+(o.ok?'ok':'bad')+'" x="80" y="'+(o.t2?180:186)+'" text-anchor="middle">'+esc(o.t)+'</text>'+(o.t2?'<text class="sub" x="80" y="194" text-anchor="middle">'+esc(o.t2)+'</text>':'')+'</g>';}
 function previewSvg(s0,s1,n){var a0,a1;
-  var k=S.model.kind,f={sphere:pvSphere,plate:pvPlate,clicker:pvClick,tag:pvTag}[k];if(!f)return '';
+  var k=S.model.kind,f={sphere:pvSphere,plate:pvPlate,clicker:pvClick,keycap:pvAdhere,tag:pvTag}[k];if(!f)return '';
   return '<svg viewBox="0 0 340 170" role="img" aria-label="현재 설정과 제안 '+n+'의 결과를 비교한 원리 그림">'+pvPanel(0,'현재',a0=f(s0))+'<path d="M163 100 h12 m-5 -5 l5 5 l-5 5" stroke="#68BC37" stroke-width="1.5" fill="none"/>'+pvPanel(180,'제안 '+n,a1=f(s1))+'</svg><div class="pv-leg">'+pvLeg('현재',a0)+pvLeg('제안 '+n+' · 예상',a1)+'</div>';
 }
 function pvSphere(s){
@@ -1930,14 +1962,14 @@ function drawKind(r){
       ctx.globalAlpha=P.rows[i]?1:0.22;ctx.fillStyle='#E5E3DF';ctx.fillText(m.text||'SAMUEL',cx+pw*0.06,y+ph*0.06);ctx.globalAlpha=1;
       if(ph>=90){ctx.font='11px "IBM Plex Mono", monospace';ctx.textAlign='left';ctx.fillStyle=P.rows[i]?'#A5ADCE':'#FFD600';ctx.fillText(rw+'mm',x0+8,y+4);}});
     ctx.textAlign='center';ctx.fillStyle='#A5ADCE';ctx.font='12px "IBM Plex Mono", monospace';ctx.fillText(m.W+' × '+m.H+' × '+m.T+' mm · '+WGEN[gv(s,'wallGen')]+' · 선폭 '+gv(s,'lineWidth').toFixed(2)+' mm',cx,Math.min(h-6,y0+ph+24));
-  } else if(m.kind==='clicker'){
-    var b=Math.max(14,Math.min(w*0.2,(h-52)*0.55)),e=clickEff(s),stt=clickState(e);cy=cy-14;
+  } else if(m.kind==='clicker'||m.kind==='keycap'){
+    var kc=m.kind==='keycap',b=Math.max(14,Math.min(w*0.2,(h-52)*0.55)),e=kc?(adhEff(s)>=300?0.2:0):clickEff(s),stt=kc?adhState(adhEff(s)):clickState(e);cy=cy-14;
     function box(x,y,sz,hh,fill,stroke){ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+sz,y-sz*0.5);ctx.lineTo(x+sz*2,y);ctx.lineTo(x+sz,y+sz*0.5);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+hh);ctx.lineTo(x+sz,y+sz*0.5+hh);ctx.lineTo(x+sz*2,y+hh);ctx.lineTo(x+sz*2,y);ctx.lineTo(x+sz,y+sz*0.5);ctx.closePath();ctx.fillStyle='rgba(14,16,22,.97)';ctx.fill();ctx.stroke();}
     box(cx-b,cy-b*0.2,b,b*0.9,'rgba(28,32,44,.97)','rgba(165,173,206,.55)');
     box(cx-b*0.42,cy-b*0.62,b*0.42,b*0.55,'rgba(36,50,74,.97)',e<0.02?'#FFD600':'rgba(104,188,55,.9)');
-    ctx.fillStyle='#A5ADCE';ctx.fillText('키캡 '+m.W+'×'+m.D+'×'+m.H+' mm · 설계 틈 '+m.clear+' mm',cx,Math.min(h-24,cy+b*1.35));
-    ctx.fillStyle=stt[1]&&e<=0.30?'#68BC37':'#FFD600';ctx.fillText('실제 틈 추정 '+(e>=0?'+':'')+e.toFixed(2)+' mm · '+stt[0],cx,Math.min(h-6,cy+b*1.35+18));
+    ctx.fillStyle='#A5ADCE';ctx.fillText('키캡 '+m.W+'×'+m.D+'×'+m.H+' mm · '+(kc?'바닥 접촉 약 '+m.contact+' mm²':'설계 틈 '+m.clear+' mm'),cx,Math.min(h-24,cy+b*1.35));
+    ctx.fillStyle=stt[1]&&(kc||e<=0.30)?'#68BC37':'#FFD600';ctx.fillText(kc?'바닥 고정력 추정 '+Math.round(adhEff(s))+' · '+stt[0]:'실제 틈 추정 '+(e>=0?'+':'')+e.toFixed(2)+' mm · '+stt[0],cx,Math.min(h-6,cy+b*1.35+18));
   }
 }
 
@@ -2248,10 +2280,10 @@ var UTT={
     scenario:'선물용 동그란 캐릭터 피규어를 뽑았더니, 지금 손에 든 것처럼 곡면에 층 계단이 눈에 띄어요. 내일까지 여러 개를 더 뽑아야 해서 출력시간이 지금보다 40% 넘게 늘면 안 돼요. 이 조건에 맞게 출력 설정을 정해 주세요.',
     crit:'레이어를 0.20mm 이하로 낮추면서 예상 출력시간 증가가 40% 이내인 설정을 반영하면 성공.',memo:'예: 조건 충족 표시를 보고 제안을 골랐음',
     check:function(s){var tr=UT.trial,p=tr?(S.base.timeMin/tr.startBase.timeMin-1)*100:0,ok=s.layerHeight<=0.20&&p<=40.5;return [ok,'레이어 '+s.layerHeight.toFixed(2)+'mm · 예상 시간 '+(p>=0?'+':'')+Math.round(p)+'%'+(ok?' · 조건 충족':' · 조건 미충족')];}},
-  T4:{job:'ut-t4',title:'클리커 키캡 끼임',sample:'코끼리발 보정 없이 출력해 청축 스템에 꽉 끼는 키캡(+ 청축 스위치)',
-    scenario:'클리커용 키캡을 출력해서 청축 스위치에 끼웠는데, 지금 손에 든 것처럼 꽉 껴서 한 번 누르면 다시 올라오지 않아요. 키캡 모델 파일은 고칠 수 없는 상황이에요. 키캡이 스위치에 알맞게 끼워져 딸깍 눌렸다 올라오도록 출력 설정을 정해 주세요.',
-    crit:'틈을 넓히는 변경(첫 레이어 보정 · 구멍 XY 보정 +)을 반영해 실제 틈 추정이 0.02mm 이상이면 성공.',memo:'예: 모델링 유닛으로 먼저 요청했다가 슬라이싱으로 바꿨음',
-    check:function(s){var e=clickEff(s),ok=e>=0.02;return [ok,'실제 틈 추정 '+(e>=0?'+':'')+e.toFixed(2)+'mm · '+clickState(e)[0]];}}
+  T4:{job:'ut-t4',title:'클리커 키캡 출력 실패',sample:'출력 중 베드에서 떨어져 층이 밀린 키캡(실패작)',
+    scenario:'클리커용 키캡을 출력하다가 지금 손에 든 것처럼 중간에 바닥이 베드에서 떨어져 층이 다 밀리고 실패했어요. 키캡 모델 파일은 고칠 수 없는 상황이에요. 이번에는 끝까지 베드에 붙어 있도록 출력 설정을 정해 주세요.',
+    crit:'바닥 접착을 늘리는 변경(브림 · 첫 레이어 속도 · 베드 온도 · 출력 전 레벨링)을 반영해 예상 결과가 「끝까지 고정」이면 성공.',memo:'예: 레벨링 · 플레이트 세척을 먼저 떠올렸음',
+    check:function(s){var a=adhEff(s),st=adhState(a);return [a>=300,'바닥 고정력 추정 '+Math.round(a)+' · '+st[0]];}}
 };
 var UT_ORD={O1:['T1','T2','T4','T3'],O2:['T2','T3','T1','T4'],O3:['T3','T4','T2','T1'],O4:['T4','T1','T3','T2']};
 var SUSQ=['이 시스템을 자주 사용하고 싶다.','시스템이 불필요하게 복잡하다는 것을 알았다.','시스템이 사용하기 쉽다고 생각한다.','이 시스템을 사용하려면 기술적인 지원이 필요하다고 생각한다.','이 시스템의 다양한 기능이 잘 통합되어 있음을 알았다.','이 시스템에 너무 많은 불일치가 있다고 생각한다.','대부분의 사람들이 이 시스템을 매우 빨리 사용하는 법을 배울 것이라고 생각한다.','시스템을 사용하기가 매우 번거롭다.','이 시스템을 사용하는 것에 매우 자신감을 느꼈다.','이 시스템을 사용하기 전에 많은 것을 배워야만 했다.'];
