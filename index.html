@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--space);color:var(--player);font-family:var(--font-ko);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden}
+body{background:var(--space);color:var(--player);font-family:var(--font-ko);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-y:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:10px;padding-block:10px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
@@ -365,6 +365,8 @@ body{overflow:auto}
 
 .r-port .portrait{position:absolute;inset:0;width:100%;height:100%;border:0;box-shadow:none;background:#05060a}
 .r-port .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.fr-port .r-port .portrait img{height:auto;max-height:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 30%}
+.fr-port .r-port .portrait{display:flex;align-items:flex-start;background:linear-gradient(180deg,#05060a 60%,#0b1a0a)}
 .r-port .adj-name{position:absolute;left:0;right:0;bottom:0;padding:.3em .5em;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:.85em}
 .r-port .mic{position:absolute;right:.4em;top:.4em;width:2.4em;height:2.4em;padding:0}
 .r-call .call{flex:1;border:0;background:transparent;color:var(--command);font-weight:700;font-size:1.05em;letter-spacing:.06em;cursor:pointer}
@@ -446,7 +448,7 @@ body{overflow:auto}
 
 /* ---------- v14 유동 배치: 화면을 채우는 그리드 + ChatGPT 프레임 조각을 9-slice 테두리로 ---------- */
 .app{padding-block:6px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
-.console{aspect-ratio:auto;background:none;width:100%;max-width:none;height:calc(100vh - 24px);min-height:640px;display:grid;grid-template-rows:auto minmax(0,44fr) minmax(0,56fr);gap:4px}
+.console{aspect-ratio:auto;background:none;width:100%;max-width:none;height:max(calc(100vh - 24px),1840px);min-height:640px;display:grid;grid-template-rows:auto minmax(460px,26fr) minmax(0,74fr);gap:4px}
 .console .rg{position:relative;left:auto;top:auto;width:auto;height:auto;font-size:13px}
 .fr{border-style:solid;border-color:transparent;background:rgba(4,5,8,.92);background-clip:padding-box;min-width:0;min-height:0}
 .cell{border-style:solid;border-color:transparent;border-width:9px;min-width:0;min-height:0}
@@ -529,7 +531,7 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .exp-bar{align-self:stretch;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 12px;margin-bottom:6px;border:1px solid var(--warn-line);background:var(--warn-bg);font-size:13px;color:var(--player)}
 .exp-bar b{color:var(--notice)}.exp-bar .num{font-size:15px;color:var(--notice)}
 .exp-bar .key:first-of-type{margin-left:auto}
-body.exp-on .console{height:calc(100vh - 66px)}
+body.exp-on .console{height:max(calc(100vh - 66px),1840px)}
 .console.exp-noai .r-msg .input,.console.exp-noai .r-call{opacity:.3;pointer-events:none}
 .exp-modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .exp-box{width:min(620px,100%);max-height:90vh;overflow:auto;background:#0c0e13;border:1px solid var(--steel-hi);padding:20px 22px;display:flex;flex-direction:column;gap:12px;font-size:14px}
@@ -541,7 +543,7 @@ body.exp-on .console{height:calc(100vh - 66px)}
 .exp-conf{border:1px solid var(--line);padding:8px 10px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.exp-conf legend{font-size:12px;color:var(--muted);padding:0 4px}.exp-conf label{display:flex;gap:4px;align-items:center}
 @media (max-width:600px){.exp-grid{grid-template-columns:1fr 1fr}}
 /* 사용성 테스트 · 결과 미리보기 */
-body.ut-on .console{height:calc(100vh - 66px)}
+body.ut-on .console{height:max(calc(100vh - 66px),1840px)}
 body.ut-on #ex,body.ut-on .log .empty .scns,body.ut-on .log .empty .acts,body.ut-on .log .empty .note{display:none}
 .ut-bar .ut-mod{opacity:.55;font-size:11px}.ut-bar .ut-mod[aria-expanded=true],.ut-bar .ut-mod:hover,.ut-bar .ut-mod:focus-visible{opacity:1}
 .ut-modrow{display:inline-flex;gap:6px;align-items:center}
