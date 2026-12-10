@@ -532,6 +532,13 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .menu-ov .r-nav,.menu-ov .r-list{overflow:auto}
 .menu-ov #menuClose{align-self:stretch;margin-bottom:.3em}
 @media (max-width:760px){.vcol{grid-template-rows:auto}.fr-bot .r-pimg{height:220px}.menu-ov{position:fixed;inset:0;grid-template-columns:1fr;overflow:auto}}
+
+/* Bambu Studio 내보내기 */
+.bsx{margin-top:.6em;border:1px solid var(--command);background:rgba(104,188,55,.06);padding:.6em .7em;display:flex;flex-direction:column;gap:.45em}
+.bsx-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bsx-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bsx-btns .key{width:100%}
+.bsx-steps{margin:0;padding-left:1.3em;font-size:12.5px;color:var(--data);line-height:1.6}.bsx-steps b{color:var(--player)}
+.bsx-man{margin:0;padding-left:1.1em;font-size:12px;color:var(--notice);line-height:1.6}
 /* 문제 맞춤 설정판 */
 .fb{border:1px solid var(--line-hi);background:var(--well);display:flex;flex-direction:column}
 .fb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:.45em .6em;border-bottom:1px solid var(--line)}
@@ -555,7 +562,7 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .fc-val{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--data)}
 .fc-val .to{font-size:24px;font-weight:700;color:var(--command)}
 .fc.rel .fc-val .to,.fc.other .fc-val .to{color:var(--player);font-size:20px}
-.fc-val .ar{color:var(--muted)}
+.fc-val .fc-ar{color:var(--muted)}
 .fc-val{flex-wrap:wrap;justify-content:flex-start}.fc-val .to{margin-left:0}.fc-val span{white-space:nowrap}.fc-val.txt .to{font-size:19px}.fc-val.txt .cur{font-size:13px}
 .fc-ed{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fc-ed .lbl{font-size:11px}
 .fc-eff{font-size:12.5px;color:var(--player)}
@@ -1870,7 +1877,7 @@ function focusBoard(P,o,base,applied){
     h+='<p class="fb-goal">「'+esc(P.goal.length>40?P.goal.slice(0,40)+'…':P.goal)+'」 — '+(cats.length?cats.map(function(c){return '<b>'+FB_CATN[c]+'</b>';}).join(' · ')+' 문제에 ':'')+'영향을 주는 설정 <b>'+hot.length+'개</b>를 맨 위로 올림. 나머지 '+(total-hot.length)+'개는 아래로.</p><div class="fb-hot">'+
       hot.map(function(x,i){var m=M[x.k]||{tab:'',grp:'',name:LABEL[x.k]},pk=x.kind==='pick',ch=pk?x.c:null;
         var tag=pk?(applied?'<span class="fc-tag ok">반영됨</span>':'<span class="fc-tag chg">제안 '+(P.options.indexOf(o)+1)+'에서 변경</span>'):x.kind==='other'?'<span class="fc-tag alt">다른 제안에서 변경</span>':'<span class="fc-tag rel">관련 · 지금 값 유지</span>';
-        var val=pk?'<span class="cur">'+esc(cur(x.k))+'</span><span class="ar" aria-hidden="true">→</span><span class="to">'+esc(fmtVal(x.k,ch.to))+'</span>':'<span class="to now">'+esc(fmtVal(x.k,gv(S.settings,x.k)))+'</span>';
+        var val=pk?'<span class="cur">'+esc(cur(x.k))+'</span><span class="fc-ar" aria-hidden="true">→</span><span class="to">'+esc(fmtVal(x.k,ch.to))+'</span>':'<span class="to now">'+esc(fmtVal(x.k,gv(S.settings,x.k)))+'</span>';
         var tx=!!TXT[x.k]||x.k==='orient';return '<div class="fc '+x.kind+'" style="--i:'+i+'"><div class="fc-top"><span class="fc-rank num">'+(i+1)+'</span><span class="fc-loc">'+esc(m.tab+(m.grp&&m.grp!==m.name?' · '+m.grp:''))+'</span>'+tag+'</div>'+
           '<div class="fc-name">'+esc(m.name)+(m.name!==LABEL[x.k]?'<small>'+esc(LABEL[x.k])+'</small>':'')+'</div><div class="fc-val num">'+val+'</div>'+
           (pk&&!applied?'<div class="fc-ed"><span class="lbl">제안값 수정</span>'+editCell(x.k,ch)+'</div>':'')+
@@ -1889,6 +1896,39 @@ function focusBoard(P,o,base,applied){
   return h+'</section>';
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fb]');if(!b)return;S.fbMode=b.dataset.fb;bus({t:'ev',kind:'참여자',detail:'설정판 보기: '+(S.fbMode==='focus'?'문제 맞춤 정렬':'기본 순서')});renderProposal();var f=document.querySelector('#pdet .fb');if(f)f.scrollIntoView({block:'nearest'});});
+
+/* ---------- Bambu Studio로 내보내기: 사용자 프리셋 JSON (File → Import → Import Configs) ---------- */
+var BS_VER='2.0.0.0';
+function bsSupported(){return S.profile.printer==='Bambu Lab A1'&&String(S.profile.nozzle)==='0.4'&&S.profile.material==='PLA';}
+function bsTag(){var d=new Date(),p=function(n){return ('0'+n).slice(-2);};var id=(UT.run&&UT.pid?UT.pid+'-'+utId():'').replace(/[^\w-]/g,'');return 'AI Print Copilot'+(id?' '+id:'')+' '+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());}
+function bsProcess(st,name){var s=fillDef(copy(st)),o={type:'process',name:name,inherits:'0.20mm Standard @BBL A1',from:'User',print_settings_id:name,version:BS_VER};
+  o.layer_height=String(s.layerHeight);o.outer_wall_speed=[String(s.wallSpeed)];o.sparse_infill_density=s.infill+'%';o.wall_loops=String(s.wallLoops);
+  o.enable_support=s.support==='none'?'0':'1';o.support_type=s.support==='normal'?'normal(auto)':'tree(auto)';
+  o.wall_generator=s.wallGen==='arachne'?'arachne':'classic';o.outer_wall_line_width=String(s.lineWidth);o.xy_hole_compensation=String(s.xyHole);o.elefant_foot_compensation=String(s.elefant);
+  o.brim_type=Number(s.brim)>0?'outer_only':'no_brim';o.brim_width=String(Number(s.brim)>0?s.brim:0);o.initial_layer_speed=[String(s.firstSpeed)];return o;}
+function bsFilament(st,name){var s=fillDef(copy(st)),b=String(s.bedTemp),n=String(s.nozzleTemp);
+  return {type:'filament',name:name,inherits:'Bambu PLA Basic @BBL A1',from:'User',filament_settings_id:[name],version:BS_VER,
+    nozzle_temperature:[n],nozzle_temperature_initial_layer:[n],textured_plate_temp_initial_layer:[b],hot_plate_temp_initial_layer:[b]};}
+function bsDownload(obj,file){var blob=new Blob([JSON.stringify(obj,null,4)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
+function bsManual(st){var s=fillDef(copy(st)),m=[];m.push('출력 방향: '+fmtVal('orient',s.orient)+(s.orient==90?' — 모델을 세워서 배치':' — 모델을 눕혀서 배치'));m.push('출력 전 베드 레벨링: '+fmtVal('bedLevel',s.bedLevel)+' — 출력 창의 「베드 레벨링」 체크');return m;}
+function bsBox(){
+  if(!bsSupported())return '<div class="bsx"><span class="lbl">Bambu Studio로 내보내기</span><p class="note">현재 지원 조합: Bambu Lab A1 · 노즐 0.4mm · PLA. 다른 조합은 위 값을 직접 입력.</p></div>';
+  var last=S.bsLast;
+  return '<div class="bsx"><div class="bsx-h"><span class="lbl">Bambu Studio로 내보내기</span><span class="note">2개 파일 · 한 번에 불러오기</span></div>'+
+    '<div class="bsx-btns"><button type="button" class="key go" data-act="bsexport" data-kind="process">① 프로세스 파일 받기'+(S.bsGot&&S.bsGot.process?' ✓':'')+'</button><button type="button" class="key go" data-act="bsexport" data-kind="filament">② 필라멘트 파일 받기'+(S.bsGot&&S.bsGot.filament?' ✓':'')+'</button></div>'+
+    '<ol class="bsx-steps"><li>Bambu Studio <b>File → Import → Import Configs</b></li><li>받은 <b>.json 2개</b>를 함께 선택 → 열기</li><li>프로세스 · 필라멘트 목록의 <b>사용자 프리셋</b>에서 '+(last?'「'+esc(last)+'」':'받은 이름')+' 선택</li><li>아래 2가지는 직접 확인 후 슬라이스</li></ol>'+
+    '<ul class="bsx-man">'+bsManual(S.settings).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+}
+function bsExport(kind){
+  if(!bsSupported())return;if(!S.bsLast||!S.bsGot||(S.bsGot.process&&S.bsGot.filament)||S.bsGot.key!==S.slice.undo){S.bsLast=bsTag();S.bsGot={key:S.slice.undo};}
+  var name=S.bsLast,safe=name.replace(/[^\w-]+/g,'_');
+  if(kind==='filament')bsDownload(bsFilament(S.settings,name+' PLA'),safe+'_filament.json');else bsDownload(bsProcess(S.settings,name),safe+'_process.json');
+  S.bsGot[kind==='filament'?'filament':'process']=1;
+  if(UT.run&&UT.trial){(UT.trial.exp=UT.trial.exp||[]).push(Date.now());}
+  bus({t:'ev',kind:'참여자',detail:'Bambu Studio '+(kind==='filament'?'필라멘트':'프로세스')+' 파일 내보내기: '+name});
+  if(S.bsGot.process&&S.bsGot.filament)say('notice','Bambu Studio 파일 2개 준비 완료. File → Import → Import Configs로 함께 불러온 뒤 「'+name+'」 선택.','slice');
+  render();
+}
 function renderProposal(){
   var box=$('proposal'),out='';
   /* slicing proposal → 아래 창 (두 번째 스케치: 왼쪽 AI 제안 · 가운데 내용 · 오른쪽 결과 이미지와 모델) */
@@ -1916,12 +1956,13 @@ function renderProposal(){
     if(st==='proposed'){btn='<button type="button" class="key" data-act="keep">기존 설정 유지</button><button type="button" class="key go" data-act="review">변경안 검토</button>';note=S.slice.kept?'기존 설정 유지함.':'';}
     else if(st==='reviewing'){btn='<button type="button" class="key warn" data-act="reject">거부</button><button type="button" class="key go" data-act="approve">승인 후 반영</button>';note='재계산 결과 '+fmtTime(o.est.timeMin)+' · '+r1(o.est.grams)+'g'+(o.flags.length?' · '+o.flags.join(', '):'')+' (추정)';}
     else{var rf={sphere:pvSphere,plate:pvPlate,clicker:pvClick,keycap:pvAdhere,tag:pvTag}[S.model.kind],rr=rf?rf(S.settings):null,left=[];if(modelFix())left.push('모델 수정 필요(X7)');if(rr&&!rr.ok)left.push('예상 결과 「'+rr.t+'」');var hwN=HW[hwCat(P.goal)].length;
-      btn='<span class="tag ok">앱에 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값만 변경. Bambu Studio에 위 '+o.changes.length+'개 값 직접 입력 필요.'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력 전 장비 점검 '+hwN+'가지(H1) 확인 권장.'+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
+      btn='<span class="tag ok">앱에 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값. 아래 「Bambu Studio로 내보내기」로 파일을 받아 불러오면 '+o.changes.length+'개 값이 한 번에 들어감 (출력 방향 · 레벨링은 직접 확인).'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력 전 장비 점검 '+hwN+'가지(H1) 확인 권장.'+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
     $('pdet').innerHTML='<div class="card" aria-label="제안 '+nOf(o)+' 내용"><div class="card-h"><span class="lbl">제안 '+nOf(o)+' · '+(o.changes.some(function(c){return c.edited;})?'직접 고친 안 (AI 원안: '+esc(o.title)+')':esc(o.title))+'</span></div><div class="card-b">'+
       (modelFix()?'<div class="warnbox mfix" role="note"><span class="lbl">설정으로 해결 불가 · 모델 수정 필요 · X7</span><span>'+esc(modelFix())+'</span></div>':'')+hwBox(P.goal)+'<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (W.length?'<div class="warnbox" role="alert"><span class="lbl">AI 결과 확인 필요 · '+W.length+'곳</span>'+W.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<span class="note">값은 상단 표에서 즉시 수정 가능. 수정 값 기준으로 시간 · 소재량 재계산.</span></div>':'')+
       '<div class="why"><span class="lbl">근거</span>'+o.changes.map(function(c){return '<span><b>'+LABEL[c.key]+' '+esc(fmtVal(c.key,c.to))+'</b> — '+(c.edited?'<span class="tag rec">직접 수정</span> AI 원래 제안은 '+esc(fmtVal(c.key,c.orig))+'. 원래 근거(수정 값과 불일치 가능): '+esc(c.reason):esc(c.reason))+(c.rule&&JUDGE[c.rule]?' <span class="rule" title="'+esc(JUDGE[c.rule][1])+'">'+c.rule+' '+esc(JUDGE[c.rule][0])+'</span>':' <span class="rule none">판단 기준 없음</span>')+'</span>';}).join('')+'</div>'+
       '<div class="acts">'+btn+(note?'<span class="note">'+esc(note)+'</span>':'')+'</div></div></div>';
+    if(applied)$('pdet').querySelector('.card-b').insertAdjacentHTML('beforeend',bsBox());
     $('pdet').insertAdjacentHTML('beforeend',focusBoard(P,o,base,applied));
     var has=function(k){return o.changes.some(function(c){return c.key===k;});},img=has('orient')?RES.orient:(has('wallLoops')||has('infill'))?RES.wall:null;
     var pv=S.model.kind?previewSvg(base.settings,o.after,nOf(o)):'';
@@ -2208,6 +2249,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(d.act==='reject'){S.slice.status='proposed';say('notice','변경안 거부. 현재 설정 유지.','slice');render();}
   else if(d.act==='approve'){approveSlice();}
   else if(d.act==='undo'){undoSlice();}
+  else if(d.act==='bsexport'){bsExport(d.kind);}
   else if(d.cmd!=null){decideCmd(+d.cmd,d.ok==='1');}
   else if(d.prev!=null){var i=+d.prev;S.mod.preview=S.mod.preview===i?null:i;renderProposal();if(VIEW!=='keyring')setView('keyring');else drawModel();}
   else if(d.rev!=null){revertTo(+d.rev);}
@@ -2511,7 +2553,7 @@ function utSaveTrial(){
   var changed=KEYS.filter(function(k){return String(s[k])!==String(tr.startSettings[k]);});
   var isA=tr.cond==='A';if(isA){n={requests:'',picks:'',approves:'',rejects:'',undos:'',edits:'',manual:''};}
   UT.data.tasks.push(Object.assign({participant:UT.pid,order:UT.ord,condition:tr.cond||'B',seq_no:UT.i+1,task:tr.id,title:t.title,completed:tr.result.done,self_solved:tr.self==null?'':tr.self,ended_by:tr.by||'',assisted:tr.result.assist?1:0,time_sec:Math.round((tr.end-tr.start)/1000)},n,
-    {auto_check:isA?'':(tr.auto?1:0),slices:isA?tr.result.slices:n.requests,bs_time_min:isA?tr.result.bs_time_min:'',bs_grams:isA?tr.result.bs_grams:'',changed:isA?'':changed.map(function(k){return LABEL[k]+' '+fmtVal(k,tr.startSettings[k])+'→'+fmtVal(k,s[k]);}).join(' / '),est_time_pct:isA?'':Math.round((S.base.timeMin/tr.startBase.timeMin-1)*100),seq:Number(q.value),notes:tr.notes.length,memo:tr.result.memo,started_at:new Date(tr.start).toISOString()}));
+    {auto_check:isA?'':(tr.auto?1:0),bs_export:isA?'':(tr.exp||[]).length,export_sec:isA||!(tr.exp&&tr.exp.length)?'':Math.round((tr.exp[0]-tr.start)/1000),slices:isA?tr.result.slices:n.requests,bs_time_min:isA?tr.result.bs_time_min:'',bs_grams:isA?tr.result.bs_grams:'',changed:isA?'':changed.map(function(k){return LABEL[k]+' '+fmtVal(k,tr.startSettings[k])+'→'+fmtVal(k,s[k]);}).join(' / '),est_time_pct:isA?'':Math.round((S.base.timeMin/tr.startBase.timeMin-1)*100),seq:Number(q.value),notes:tr.notes.length,memo:tr.result.memo,started_at:new Date(tr.start).toISOString()}));
   tr.notes.forEach(function(x){UT.data.issues.push({participant:UT.pid,task:tr.id,at:mmss(x.at*1000),severity:x.sev,severity_label:SEV[x.sev],note:x.text});});
   utSave();UT.trial=null;clearInterval(UT.tick);
   var last=UT.i>=UT_ORD[UT.ord].length-1,blockEnd=last||utCond(UT.i+1)!==utCond(UT.i);
@@ -2575,7 +2617,7 @@ function saveText(name,text,mime){
   var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);utNote('다운로드 완료: '+name);
 }
 function copyText(text,ok){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){utNote(ok);},function(){utNote('복사 실패.');});else utNote('현재 브라우저에서 복사 불가.');}
-var UTCOLS={tasks:['participant','order','condition','seq_no','task','title','completed','self_solved','ended_by','assisted','time_sec','slices','requests','picks','approves','rejects','undos','edits','manual','auto_check','bs_time_min','bs_grams','changed','est_time_pct','seq','notes','memo','started_at'],pre:['participant','group','prints_per_month','fail_rate_pct','fix_min_per_fail','reprint_cost_won','at'],
+var UTCOLS={tasks:['participant','order','condition','seq_no','task','title','completed','self_solved','ended_by','assisted','time_sec','slices','requests','picks','approves','rejects','undos','edits','manual','bs_export','export_sec','auto_check','bs_time_min','bs_grams','changed','est_time_pct','seq','notes','memo','started_at'],pre:['participant','group','prints_per_month','fail_rate_pct','fix_min_per_fail','reprint_cost_won','at'],
   issues:['participant','task','at','severity','severity_label','note'],sus:['participant','order','condition','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','score','at']};
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-ut]');if(!b)return;var a=b.dataset.ut,day=new Date().toISOString().slice(0,10);
