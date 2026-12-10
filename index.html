@@ -531,7 +531,53 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .menu-ov{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:clamp(150px,14vw,210px) minmax(0,1fr);gap:6px;background:rgba(4,5,8,.97);padding:2px}
 .menu-ov .r-nav,.menu-ov .r-list{overflow:auto}
 .menu-ov #menuClose{align-self:stretch;margin-bottom:.3em}
-@media (max-width:760px){.vcol{grid-template-rows:auto}.fr-bot .r-pimg{height:220px}.menu-ov{position:fixed;inset:0;grid-template-columns:1fr;overflow:auto}}/* 비교 실험 모드 */
+@media (max-width:760px){.vcol{grid-template-rows:auto}.fr-bot .r-pimg{height:220px}.menu-ov{position:fixed;inset:0;grid-template-columns:1fr;overflow:auto}}
+/* 문제 맞춤 설정판 */
+.fb{border:1px solid var(--line-hi);background:var(--well);display:flex;flex-direction:column}
+.fb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:.45em .6em;border-bottom:1px solid var(--line)}
+.fb-seg{display:flex;border:1px solid var(--line-hi)}
+.fb-seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;padding:.35em .7em;cursor:pointer}
+.fb-seg button[aria-pressed=true]{background:var(--command);color:#08100a;font-weight:700}
+.fb-goal{margin:.5em .6em .2em;font-size:12.5px;color:var(--data);line-height:1.5}
+.fb-goal b{color:var(--player)}.fb-goal b.hl{color:var(--command)}
+.fb-hot{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:.5em .6em .7em}
+.fc{border:1px solid var(--line-hi);background:linear-gradient(#14161c,#0d0e13);padding:.6em .7em;display:flex;flex-direction:column;gap:.3em}
+.fc.pick{border-color:var(--command);box-shadow:inset 3px 0 0 var(--command)}
+.fc.other{border-color:#3d4a2c}
+.fc.rel{opacity:.85}
+.fc-top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.fc-rank{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid var(--command);color:var(--command);font-size:11px}
+.fc-loc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-tag{font-size:10.5px;padding:1px 6px;border:1px solid var(--line-hi);white-space:nowrap}
+.fc-tag.chg{border-color:var(--notice);color:var(--notice)}.fc-tag.ok{border-color:var(--command);color:var(--command)}.fc-tag.alt{color:var(--data)}.fc-tag.rel{color:var(--muted)}
+.fc-name{font-size:17px;font-weight:700;color:var(--player);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.fc-name small{font-size:11px;font-weight:400;color:var(--muted)}
+.fc-val{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--data)}
+.fc-val .to{font-size:24px;font-weight:700;color:var(--command)}
+.fc.rel .fc-val .to,.fc.other .fc-val .to{color:var(--player);font-size:20px}
+.fc-val .ar{color:var(--muted)}
+.fc-val{flex-wrap:wrap;justify-content:flex-start}.fc-val .to{margin-left:0}.fc-val span{white-space:nowrap}.fc-val.txt .to{font-size:19px}.fc-val.txt .cur{font-size:13px}
+.fc-ed{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fc-ed .lbl{font-size:11px}
+.fc-eff{font-size:12.5px;color:var(--player)}
+.fc-why{font-size:11.5px;color:var(--muted)}
+.fb-sep{display:flex;align-items:baseline;gap:8px;padding:.45em .6em;border-top:1px dashed var(--line-hi);color:var(--muted);font-size:12px}
+.fb-sep span{color:var(--data);font-weight:700}
+.fb-rest{padding:0 .6em .6em;opacity:.7}
+.fb-rest details{border-bottom:1px solid var(--line)}
+.fb-rest summary{cursor:pointer;font-size:12px;color:var(--data);padding:.35em 0}
+.fb-rest summary small{color:var(--muted);margin-left:4px}
+.fb .fbr{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);padding:2px 0 2px .6em}
+.fb .fbr .num{color:var(--data)}
+.fb-base{padding:0 .6em .6em;max-height:520px;overflow:auto}
+.fb-tab{font-size:12px;font-weight:700;color:var(--command);margin-top:.6em;border-bottom:1px solid var(--line)}
+.fb-grp{font-size:11px;color:var(--data);margin-top:.3em}
+.fb-base .fbr.hot{color:var(--command);background:rgba(104,188,55,.1);font-weight:700}
+@keyframes fbRise{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fbSink{from{opacity:1;transform:translateY(-30px)}to{opacity:.7;transform:none}}
+.fb.anim .fc{animation:fbRise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms + 120ms)}
+.fb.anim .fb-rest,.fb.anim .fb-sep{animation:fbSink .6s ease both}
+@media (prefers-reduced-motion:reduce){.fb.anim .fc,.fb.anim .fb-rest,.fb.anim .fb-sep{animation:none}}
+/* 비교 실험 모드 */
 .exp-bar{align-self:stretch;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 12px;margin-bottom:6px;border:1px solid var(--warn-line);background:var(--warn-bg);font-size:13px;color:var(--player)}
 .exp-bar b{color:var(--notice)}.exp-bar .num{font-size:15px;color:var(--notice)}
 .exp-bar .key:first-of-type{margin-left:auto}
@@ -1780,6 +1826,69 @@ function hwBox(goal){var it=HW[hwCat(goal)];
   return '<details class="hwbox"><summary>설정 문제가 아닐 수도 있음 — 장비 점검 '+it.length+'가지 보기 · H1</summary><ol>'+it.map(function(x){return '<li><b>'+esc(x[0])+'</b> — '+esc(x[1])+'</li>';}).join('')+'</ol><span class="note">장비가 원인이면 설정 보정만으로는 다음 출력에서 다시 생김. 점검 후 출력 권장.</span></details>';}
 function modelFix(){var m=S.model;if(!m||m.kind!=='plate'||!m.rows)return '';var n=parseFloat(S.profile.nozzle)||0.4,minW=Math.round(n*0.85*100)/100,bad=m.rows.filter(function(w){return w<minW;});if(!bad.length)return '';
   return bad.join(' · ')+'mm 획 줄: 노즐 '+n+'mm 최소 벽 폭(약 '+minW+'mm)보다 가늘어 어떤 설정으로도 원래 굵기 구현 불가. 모델에서 획을 '+minW+'mm 이상으로 수정 필요.';}
+
+/* ---------- 문제 맞춤 설정판: 문제 해결에 쓰이는 설정만 위로 크게, 나머지는 아래로 ---------- */
+var FB_REL={
+ strong:{orient:'층 방향이 힘 방향과 같으면 층 사이가 갈라짐',wallLoops:'고리 둘레를 벽으로 채워 단면 강화',infill:'내부 채움 · 벽 다음 순서',nozzleTemp:'온도가 높을수록 층끼리 잘 붙음',wallSpeed:'천천히 쌓으면 층 결합이 좋아짐'},
+ detail:{layerHeight:'층이 얇을수록 글자 윤곽 선명',lineWidth:'선 폭이 좁을수록 가는 획 표현',wallGen:'아라크네 · 가는 획을 폭을 바꿔 가며 출력',wallSpeed:'외벽을 천천히 · 작은 윤곽 정확',xyHole:'작은 구멍 · 틈 치수 보정'},
+ smooth:{layerHeight:'층이 얇을수록 계단이 작아짐',wallSpeed:'외벽을 천천히 · 표면 결 균일',support:'아래를 향한 곡면 받침',orient:'계단이 드러나는 방향 결정'},
+ adhere:{brim:'바닥 테두리로 붙는 면적 확대',firstSpeed:'첫 층을 천천히 눌러 붙임',bedTemp:'베드가 따뜻할수록 잘 붙음',bedLevel:'출력 전 레벨링 · 첫 층 높이 균일',elefant:'첫 층 퍼짐 보정'},
+ fit:{xyHole:'구멍 · 틈 치수 보정',elefant:'바닥 퍼짐(코끼리발) 보정',lineWidth:'외벽 선 폭 · 치수',wallLoops:'벽 수 · 치수 안정'},
+ fast:{layerHeight:'층이 두꺼울수록 층 수 감소',infill:'인필을 줄이면 시간 감소',wallSpeed:'외벽 속도 상향'},
+ save:{infill:'인필을 줄이면 소재 감소',wallLoops:'벽 수 줄이기(최소 2)',support:'서포트 줄이기'}
+};
+var FB_CATN={strong:'강도',detail:'디테일',smooth:'표면',adhere:'안착',fit:'치수 · 맞물림',fast:'시간',save:'소재'};
+function fbCats(goal){var g=goal||'',c=[];
+  if(/튼튼|부러|부서|깨지|파손|강도|약해|갈라|쪼개/.test(g))c.push('strong');
+  if(/글자|글씨|문자|이름|뭉개|뭉쳐|번져|선명|또렷|디테일|가는 선|획/.test(g))c.push('detail');
+  if(/매끈|표면|적층|흔적|결|투박|계단|층이 보|줄무늬/.test(g))c.push('smooth');
+  if(/안착|떨어|들떠|들뜸|안 붙|붙지|베드|밀렸|밀려|탈착|레벨링|첫 ?레이어|바닥/.test(g))c.push('adhere');
+  if(/뻑뻑|빡빡|끼|안 들어|안 눌|헐거|공차|맞물|조립|안 맞|코끼리/.test(g))c.push('fit');
+  if(/빨리|빠르|시간 줄|급/.test(g))c.push('fast');
+  if(/아껴|아끼|소재 줄|원가/.test(g))c.push('save');
+  if(S.jobCat&&c.indexOf(S.jobCat)<0)c.unshift(S.jobCat);
+  return c;}
+var FB_MAP=null;
+function fbMap(){if(FB_MAP)return FB_MAP;FB_MAP={};Object.keys(ADV).forEach(function(t){ADV[t].forEach(function(g){g[1].forEach(function(r){if(r[5])FB_MAP[r[5]]={tab:t,grp:g[0],name:r[1]};});});});
+  FB_MAP.orient=FB_MAP.orient||{tab:'배치',grp:'출력 방향',name:'출력 방향'};FB_MAP.bedLevel=FB_MAP.bedLevel||{tab:'장비',grp:'출력 전 준비',name:'베드 레벨링'};return FB_MAP;}
+function fbAdvTxt(r){var v=advVal(r);if(r[5])return fmtVal(r[5],v);if(r[2]==='chk')return v?'켬':'끔';return esc(String(v))+(r[3]?r[3]:'');}
+var fbSeen='';
+function focusBoard(P,o,base,applied){
+  var mode=S.fbMode||'focus',M=fbMap(),cats=fbCats(P.goal),hot=[],seen={};
+  function add(k,kind,c,why){if(seen[k]||KEYS.indexOf(k)<0)return;seen[k]=1;hot.push({k:k,kind:kind,c:c,why:why});}
+  o.changes.forEach(function(c){add(c.key,'pick',c,c.rule&&JUDGE[c.rule]?c.rule+' · '+JUDGE[c.rule][0]:'');});
+  P.options.forEach(function(x){if(x===o)return;x.changes.forEach(function(c){add(c.key,'other',c,'다른 제안 '+(P.options.indexOf(x)+1)+'에서 '+fmtVal(c.key,c.to)+'로 조정');});});
+  cats.forEach(function(ct){Object.keys(FB_REL[ct]||{}).forEach(function(k){add(k,'rel',null,'');});});
+  hot.forEach(function(h){var r=null;cats.some(function(ct){return (r=(FB_REL[ct]||{})[h.k]);});h.eff=r||'';});
+  var hotK={};hot.forEach(function(h){hotK[h.k]=1;});
+  var total=0;Object.keys(ADV).forEach(function(t){ADV[t].forEach(function(g){total+=g[1].length;});});total+=2;
+  var key=P.goal+'|'+o.id+'|'+mode,anim=fbSeen!==key;fbSeen=key;
+  var cur=function(k){var v=gv(base.settings,k);return fmtVal(k,v);};
+  var h='<section class="fb'+(anim?' anim':'')+'" aria-label="슬라이서 설정 전체"><div class="fb-h"><span class="lbl">슬라이서 설정 전체 · '+total+'개</span>'+
+    '<div class="fb-seg" role="group" aria-label="설정 정렬 방식"><button type="button" data-fb="focus" aria-pressed="'+(mode==='focus')+'">문제 맞춤 정렬</button><button type="button" data-fb="base" aria-pressed="'+(mode==='base')+'">기본 순서 · Bambu Studio</button></div></div>';
+  if(mode==='focus'){
+    h+='<p class="fb-goal">「'+esc(P.goal.length>40?P.goal.slice(0,40)+'…':P.goal)+'」 — '+(cats.length?cats.map(function(c){return '<b>'+FB_CATN[c]+'</b>';}).join(' · ')+' 문제에 ':'')+'영향을 주는 설정 <b>'+hot.length+'개</b>를 맨 위로 올림. 나머지 '+(total-hot.length)+'개는 아래로.</p><div class="fb-hot">'+
+      hot.map(function(x,i){var m=M[x.k]||{tab:'',grp:'',name:LABEL[x.k]},pk=x.kind==='pick',ch=pk?x.c:null;
+        var tag=pk?(applied?'<span class="fc-tag ok">반영됨</span>':'<span class="fc-tag chg">제안 '+(P.options.indexOf(o)+1)+'에서 변경</span>'):x.kind==='other'?'<span class="fc-tag alt">다른 제안에서 변경</span>':'<span class="fc-tag rel">관련 · 지금 값 유지</span>';
+        var val=pk?'<span class="cur">'+esc(cur(x.k))+'</span><span class="ar" aria-hidden="true">→</span><span class="to">'+esc(fmtVal(x.k,ch.to))+'</span>':'<span class="to now">'+esc(fmtVal(x.k,gv(S.settings,x.k)))+'</span>';
+        var tx=!!TXT[x.k]||x.k==='orient';return '<div class="fc '+x.kind+'" style="--i:'+i+'"><div class="fc-top"><span class="fc-rank num">'+(i+1)+'</span><span class="fc-loc">'+esc(m.tab+(m.grp&&m.grp!==m.name?' · '+m.grp:''))+'</span>'+tag+'</div>'+
+          '<div class="fc-name">'+esc(m.name)+(m.name!==LABEL[x.k]?'<small>'+esc(LABEL[x.k])+'</small>':'')+'</div><div class="fc-val num">'+val+'</div>'+
+          (pk&&!applied?'<div class="fc-ed"><span class="lbl">제안값 수정</span>'+editCell(x.k,ch)+'</div>':'')+
+          (x.eff?'<div class="fc-eff">'+esc(x.eff)+'</div>':'')+(x.why?'<div class="fc-why">'+esc(x.why)+'</div>':'')+'</div>';}).join('')+'</div>';
+    h+='<div class="fb-sep"><span>그 밖의 설정 '+(total-hot.length)+'개</span><small>이번 문제와 관련 적음 · 펼쳐서 확인</small></div><div class="fb-rest">';
+    Object.keys(ADV).forEach(function(t){var rows=[];ADV[t].forEach(function(g){g[1].forEach(function(r){if(r[5]&&hotK[r[5]])return;rows.push('<div class="fbr"><span>'+esc(r[1])+'</span><span class="num">'+fbAdvTxt(r)+'</span></div>');});});
+      if(rows.length)h+='<details><summary>'+esc(t)+' <small>'+rows.length+'개</small></summary>'+rows.join('')+'</details>';});
+    var ex=['orient','bedLevel'].filter(function(k){return !hotK[k];});
+    if(ex.length)h+='<details><summary>배치 · 장비 <small>'+ex.length+'개</small></summary>'+ex.map(function(k){return '<div class="fbr"><span>'+esc(M[k].name)+'</span><span class="num">'+esc(fmtVal(k,gv(S.settings,k)))+'</span></div>';}).join('')+'</details>';
+    h+='</div>';
+  }else{
+    h+='<p class="fb-goal">Bambu Studio와 같은 순서. 문제와 관련된 설정은 <b class="hl">초록 표시</b>지만 위치는 그대로 — 직접 찾아야 함.</p><div class="fb-base">';
+    Object.keys(ADV).forEach(function(t){h+='<div class="fb-tab">'+esc(t)+'</div>';ADV[t].forEach(function(g){h+='<div class="fb-grp">'+esc(g[0])+'</div>'+g[1].map(function(r){var hk=r[5]&&hotK[r[5]];return '<div class="fbr'+(hk?' hot':'')+'"><span>'+esc(r[1])+'</span><span class="num">'+fbAdvTxt(r)+'</span></div>';}).join('');});});
+    h+='<div class="fb-tab">배치 · 장비</div>'+['orient','bedLevel'].map(function(k){return '<div class="fbr'+(hotK[k]?' hot':'')+'"><span>'+esc(M[k].name)+'</span><span class="num">'+esc(fmtVal(k,gv(S.settings,k)))+'</span></div>';}).join('')+'</div>';
+  }
+  return h+'</section>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fb]');if(!b)return;S.fbMode=b.dataset.fb;bus({t:'ev',kind:'참여자',detail:'설정판 보기: '+(S.fbMode==='focus'?'문제 맞춤 정렬':'기본 순서')});renderProposal();var f=document.querySelector('#pdet .fb');if(f)f.scrollIntoView({block:'nearest'});});
 function renderProposal(){
   var box=$('proposal'),out='';
   /* slicing proposal → 아래 창 (두 번째 스케치: 왼쪽 AI 제안 · 가운데 내용 · 오른쪽 결과 이미지와 모델) */
@@ -1813,6 +1922,7 @@ function renderProposal(){
       (W.length?'<div class="warnbox" role="alert"><span class="lbl">AI 결과 확인 필요 · '+W.length+'곳</span>'+W.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<span class="note">값은 상단 표에서 즉시 수정 가능. 수정 값 기준으로 시간 · 소재량 재계산.</span></div>':'')+
       '<div class="why"><span class="lbl">근거</span>'+o.changes.map(function(c){return '<span><b>'+LABEL[c.key]+' '+esc(fmtVal(c.key,c.to))+'</b> — '+(c.edited?'<span class="tag rec">직접 수정</span> AI 원래 제안은 '+esc(fmtVal(c.key,c.orig))+'. 원래 근거(수정 값과 불일치 가능): '+esc(c.reason):esc(c.reason))+(c.rule&&JUDGE[c.rule]?' <span class="rule" title="'+esc(JUDGE[c.rule][1])+'">'+c.rule+' '+esc(JUDGE[c.rule][0])+'</span>':' <span class="rule none">판단 기준 없음</span>')+'</span>';}).join('')+'</div>'+
       '<div class="acts">'+btn+(note?'<span class="note">'+esc(note)+'</span>':'')+'</div></div></div>';
+    $('pdet').insertAdjacentHTML('beforeend',focusBoard(P,o,base,applied));
     var has=function(k){return o.changes.some(function(c){return c.key===k;});},img=has('orient')?RES.orient:(has('wallLoops')||has('infill'))?RES.wall:null;
     var pv=S.model.kind?previewSvg(base.settings,o.after,nOf(o)):'';
     var vc=document.querySelector('.fr-bot .vcol');if(vc)vc.classList.toggle('pv-on',!!pv);
