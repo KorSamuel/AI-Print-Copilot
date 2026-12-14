@@ -555,6 +555,46 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .tipbox p{margin:2px 0}.tipbox i{font-style:normal;color:#7FD0FF;margin-right:4px;font-weight:700}
 .fb-tiphint{color:#7FD0FF;font-size:12px}.fb-tiphint b{color:#7FD0FF}
 .tipbox .tipc{color:#FFD98A}.tipbox .tipc i{color:#FFD98A}
+
+/* 슬라이싱 학습하기 */
+.learn{width:100%;box-sizing:border-box;align-self:stretch;margin:14px 0 24px;border:1px solid #2d5b7a;background:linear-gradient(#0d1620,#0a0f15);padding:16px 20px;position:relative}
+.learn::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:#4FA8E0}
+.ln-h{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ln-h h2{margin:2px 0 4px;font-size:22px;color:#CFE9FF}.ln-h .lbl{color:#7FD0FF;letter-spacing:.12em}
+.ln-toggle{font-size:16px;padding:.7em 1.6em;height:auto}
+.learn .key.go.ln-toggle{background:#4FA8E0;border-color:#7FD0FF;color:#06121c}
+.ln-tabs{display:flex;gap:4px;margin:14px 0 0;border-bottom:1px solid #2d5b7a}
+.ln-tabs button{background:transparent;border:1px solid #2d5b7a;border-bottom:0;color:#9fb8c8;font:inherit;padding:.5em 1em;cursor:pointer}
+.ln-tabs button[aria-selected=true]{background:#14324a;color:#CFE9FF;font-weight:700}
+.ln-body{padding:14px 2px 4px}
+.ln-empty,.ln-goal{color:#9fb8c8}.ln-goal{margin:0 0 8px}
+.ln-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
+.ln-steps li{border:1px solid #2d5b7a;padding:3px 10px;font-size:12.5px;color:#6f8797}
+.ln-steps li.on{background:#4FA8E0;color:#06121c;font-weight:700}.ln-steps li.done{color:#7FD0FF}
+.ln-q{font-size:15px;color:#DDEFFB;margin:4px 0 10px}.ln-q b{color:#7FD0FF}
+.ln-pick{display:flex;flex-wrap:wrap;gap:6px}
+.ln-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #2d5b7a;padding:6px 12px;cursor:pointer;color:#cfe0ea}
+.ln-chip.on{background:#14324a;border-color:#7FD0FF;color:#fff}.ln-chip input{accent-color:#4FA8E0}
+.ln-acts{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.ln-score{font-size:16px;color:#DDEFFB}.ln-score b{color:#68BC37}
+.ln-cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.ln-r{border:1px solid #2d5b7a;padding:8px 10px;font-size:13px;color:#cfe0ea}.ln-r p{margin:4px 0 0}
+.ln-tag{display:inline-block;font-size:11px;padding:1px 6px;margin-right:6px;border:1px solid}
+.ln-r.hit{border-color:#68BC37}.ln-r.hit .ln-tag{color:#68BC37}
+.ln-r.miss{border-color:#FFD600}.ln-r.miss .ln-tag{color:#FFD600}
+.ln-r.extra{opacity:.8}.ln-r.extra .ln-tag{color:#9fb8c8}
+.ln-path{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.ln-path li{border:1px solid #2d5b7a;padding:8px 10px}.ln-path label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
+.ln-p{color:#7FD0FF;font-weight:700}.ln-v{color:#cfe0ea}.ln-v b{color:#68BC37}.ln-path .note{display:block;margin:4px 0 0 26px}
+.ln-quiz{border:1px solid #2d5b7a;padding:10px 12px;margin-bottom:8px}.ln-quiz p{margin:0 0 8px;color:#DDEFFB}
+.ln-opt{display:block;width:100%;text-align:left;background:#0f1d29;border:1px solid #2d5b7a;color:#cfe0ea;font:inherit;font-size:13.5px;padding:8px 10px;margin-top:6px;cursor:pointer}
+.ln-opt:hover:not([disabled]){border-color:#7FD0FF}.ln-opt.ok{border-color:#68BC37;background:rgba(104,188,55,.15)}.ln-opt.ng{border-color:#e5534b;background:rgba(229,83,75,.12)}
+.ln-qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ln-qopts .ln-opt{margin:0}
+.ln-fb{margin-top:10px;padding:8px 10px;font-size:13px;line-height:1.6}.ln-fb.ok{border-left:3px solid #68BC37;color:#d9f2cc}.ln-fb.ng{border-left:3px solid #e5534b;color:#f6d3d0}
+.ln-done{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid #68BC37;color:#d9f2cc}
+.ln-mes{display:flex;flex-direction:column;gap:4px}
+.ln-me{display:grid;grid-template-columns:150px 160px 110px 1fr;align-items:center;gap:10px;font-size:13px;color:#cfe0ea;padding:3px 0;border-bottom:1px solid #16293a}
+.ln-bar{height:6px;background:#16293a;display:block}.ln-bar i{display:block;height:100%;background:#4FA8E0}.lv3 .ln-bar i{background:#68BC37}
 /* 문제 맞춤 설정판 */
 .fb{border:1px solid var(--line-hi);background:var(--well);display:flex;flex-direction:column}
 .fb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:.45em .6em;border-bottom:1px solid var(--line)}
@@ -864,6 +904,7 @@ body.ut-on .console,body.exp-on .console,.console{height:auto;min-height:0;grid-
       </div>
     </section></div></div>
   </main>
+  <section class="learn" id="learn" aria-label="슬라이싱 학습하기"></section>
 </div>
 <aside id="woz" class="woz" hidden aria-label="진행자 화면"></aside>
 <div class="exp-modal" id="expModal" hidden></div>
@@ -2096,6 +2137,83 @@ function tipIsQuestion(text){return /(뭐야|뭐임|뭔데|뭐예요|뭔가요|�
 function tipText(x){return '【'+x.t+'】 '+x.s+(x.up?'\n⬆ '+x.up:'')+(x.dn?'\n⬇ '+x.dn:'')+(x.w?'\n▸ 언제: '+x.w:'')+(x.c?'\n⚠ '+x.c:'');}
 function tipHtml(k){var x=TIPS[k];if(!x)return '';return '<div class="tipbox" role="note"><b>고수 팁 · '+esc(x.t)+'</b><p>'+esc(x.s)+'</p>'+(x.up?'<p><i>⬆</i> '+esc(x.up)+'</p>':'')+(x.dn?'<p><i>⬇</i> '+esc(x.dn)+'</p>':'')+(x.w?'<p><i>언제</i> '+esc(x.w)+'</p>':'')+(x.c?'<p class="tipc"><i>주의</i> '+esc(x.c)+'</p>':'')+'</div>';}
 
+
+/* ---------- 슬라이싱 학습하기 (버튼을 눌러야 열림 · AI 자동 슬라이싱과 별개) ---------- */
+function lsave(){try{localStorage.setItem('apc-learn-v1',JSON.stringify(S.learnM||{}));}catch(e){}}
+function lInit(){if(S.learnM)return;try{S.learnM=JSON.parse(localStorage.getItem('apc-learn-v1')||'{}')||{};}catch(e){S.learnM={};}}lInit();
+function lPath(k){var m=fbMap()[k]||{};return (m.tab?m.tab+' › ':'')+(m.grp&&m.grp!==m.name?m.grp+' › ':'')+(m.name||LABEL[k]);}
+function lMark(k,ok){lInit();var r=S.learnM[k]||(S.learnM[k]={ok:0,n:0,streak:0});r.n++;if(ok){r.ok++;r.streak++;}else r.streak=0;lsave();}
+function lLevel(k){lInit();var r=S.learnM[k];if(!r||!r.n)return 0;return r.streak>=2?3:r.ok>=1?2:1;}
+function lShuffle(a,seed){var x=a.slice(),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;for(var j=x.length-1;j>0;j--){h=(h*1103515245+12345)>>>0;var r=h%(j+1),t=x[j];x[j]=x[r];x[r]=t;}return x;}
+function lCase(){var P=S.slice.proposal;if(!P||S.slice.status==='off'||!P.options||!P.options.length)return null;var o=P.options[0];return {goal:P.goal,keys:o.changes.map(function(c){return c.key;}),o:o};}
+function renderLearn(){
+  var el=$('learn');if(!el)return;var L=S.learn||(S.learn={});
+  var h='<div class="ln-h"><div><span class="lbl">SLICING ACADEMY</span><h2>슬라이싱 학습하기</h2><p class="note">AI가 대신 해 준 슬라이싱을 직접 해 보면서 Bambu Studio 설정을 익히는 칸. AI 자동 슬라이싱은 위에서 그대로 사용 가능.</p></div>'+
+    '<button type="button" class="key '+(S.learnOpen?'':'go ')+'ln-toggle" data-ln="toggle" aria-expanded="'+(!!S.learnOpen)+'">'+(S.learnOpen?'학습 닫기':'슬라이싱 학습하기')+'</button></div>';
+  if(!S.learnOpen){el.innerHTML=h;el.classList.remove('open');return;}
+  el.classList.add('open');
+  var tab=L.tab||'case';
+  h+='<div class="ln-tabs" role="tablist"><button type="button" role="tab" data-ln="tab" data-v="case" aria-selected="'+(tab==='case')+'">이번 문제로 배우기</button><button type="button" role="tab" data-ln="tab" data-v="quiz" aria-selected="'+(tab==='quiz')+'">증상 퀴즈</button><button type="button" role="tab" data-ln="tab" data-v="me" aria-selected="'+(tab==='me')+'">나의 학습 기록</button></div><div class="ln-body">';
+  if(tab==='case')h+=lCaseHtml(L);else if(tab==='quiz')h+=lQuizHtml(L);else h+=lMeHtml();
+  el.innerHTML=h+'</div>';
+}
+function lCaseHtml(L){
+  var C=lCase();if(!C)return '<p class="ln-empty">위 입력칸에 문제를 말해 AI 제안을 먼저 받으면, 그 문제로 학습을 시작할 수 있음.<br>바로 연습하려면 「증상 퀴즈」 탭으로.</p>';
+  if(L.goal!==C.goal){L.goal=C.goal;L.step=1;L.pick={};L.checks={};L.qa={};}
+  var step=L.step||1,h='<p class="ln-goal">문제 · 「'+esc(C.goal)+'」</p><ol class="ln-steps">'+['먼저 생각하기','AI 답과 비교','Bambu Studio에서 직접 찾기','원리 확인 퀴즈'].map(function(t,i){return '<li class="'+(i+1===step?'on':i+1<step?'done':'')+'">'+(i+1)+'. '+t+'</li>';}).join('')+'</ol>';
+  if(step===1){
+    h+='<p class="ln-q">이 문제를 고치려면 <b>어떤 설정</b>을 바꿔야 할까? 생각나는 대로 모두 고르기. (AI 답은 아직 안 보여 줌)</p><div class="ln-pick">'+
+      KEYS.map(function(k){return '<label class="ln-chip'+(L.pick[k]?' on':'')+'"><input type="checkbox" data-ln="pick" data-k="'+k+'"'+(L.pick[k]?' checked':'')+'>'+esc(LABEL[k])+'</label>';}).join('')+'</div>'+
+      '<div class="ln-acts"><button type="button" class="key go" data-ln="submit"'+(Object.keys(L.pick).some(function(k){return L.pick[k];})?'':' disabled')+'>내 답 제출</button><span class="note">모르면 일단 골라도 됨. 틀려도 다음 단계에서 이유를 알려 줌.</span></div>';
+  }else if(step===2){
+    var ai=C.keys,hit=ai.filter(function(k){return L.pick[k];}),miss=ai.filter(function(k){return !L.pick[k];}),extra=KEYS.filter(function(k){return L.pick[k]&&ai.indexOf(k)<0;});
+    h+='<p class="ln-score">AI가 바꾼 설정 '+ai.length+'개 중 <b>'+hit.length+'개</b> 맞힘'+(extra.length?' · 불필요하게 고른 것 '+extra.length+'개':'')+'</p><div class="ln-cmp">'+
+      hit.map(function(k){return lRow(k,'hit','맞힘',C);}).join('')+miss.map(function(k){return lRow(k,'miss','놓침',C);}).join('')+extra.map(function(k){return lRow(k,'extra','이번엔 불필요',C);}).join('')+'</div>'+
+      '<div class="ln-acts"><button type="button" class="key go" data-ln="step" data-v="3">다음 · Bambu Studio에서 직접 찾기</button></div>';
+  }else if(step===3){
+    h+='<p class="ln-q">Bambu Studio를 열고 아래 경로를 따라 <b>직접</b> 바꿔 보기. 바꿨으면 체크.</p><ul class="ln-path">'+C.o.changes.map(function(c){var k=c.key;return '<li><label><input type="checkbox" data-ln="check" data-k="'+k+'"'+(L.checks[k]?' checked':'')+'><span class="ln-p">'+esc(lPath(k))+'</span><span class="ln-v num">'+esc(fmtVal(k,gv(S.slice.undo&&S.slice.status==='applied'?S.slice.undo.settings:S.settings,k)))+' → <b>'+esc(fmtVal(k,c.to))+'</b></span></label>'+(k==='orient'?'<span class="note">출력 방향은 설정이 아니라 화면에서 모델을 회전(R)해서 바꿈</span>':k==='bedLevel'?'<span class="note">레벨링은 출력 보내기 창의 「베드 레벨링」 체크</span>':(k==='nozzleTemp'||k==='bedTemp')?'<span class="note">온도는 프로세스가 아니라 필라멘트 설정 쪽</span>':'')+'</li>';}).join('')+'</ul>'+
+      '<div class="ln-acts"><button type="button" class="key go" data-ln="step" data-v="4"'+(C.o.changes.every(function(c){return L.checks[c.key];})?'':' disabled')+'>다음 · 원리 확인 퀴즈</button><span class="note">다 찾으면 버튼이 켜짐. AI의 「Bambu Studio로 내보내기」 대신 손으로 찾아보는 연습.</span></div>';
+  }else{
+    var qs=C.keys.filter(function(k){return TIPS[k]&&TIPS[k].up&&TIPS[k].dn;}),done=0,right=0;
+    h+='<p class="ln-q">바꾼 설정이 <b>왜</b> 효과가 있는지 확인.</p>'+qs.map(function(k){var x=TIPS[k],to=(C.o.changes.filter(function(c){return c.key===k;})[0]||{}).to,cur=gv(S.settings,k);
+      var opts=lShuffle([{t:x.up,v:'up'},{t:x.dn,v:'dn'}],k+C.goal),a=L.qa[k];if(a){done++;}
+      var ans=lDir(k,C);if(a&&a===ans)right++;
+      return '<div class="ln-quiz"><p><b>'+esc(x.t)+'</b>을(를) 이번처럼 '+(ans==='up'?'올리거나 켜면':'내리거나 끄면')+' 어떻게 될까?</p>'+opts.map(function(op){var cls=a?(op.v===ans?' ok':op.v===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qa" data-k="'+k+'" data-v="'+op.v+'"'+(a?' disabled':'')+'>'+esc(op.t)+'</button>';}).join('')+
+        (a?'<p class="ln-fb '+(a===ans?'ok':'ng')+'">'+(a===ans?'정답. ':'아쉬움. ')+esc(x.w?'이럴 때 만짐: '+x.w:'')+(x.c?' · '+x.c:'')+'</p>':'')+'</div>';}).join('')+
+      (done===qs.length?'<div class="ln-done"><b>이번 문제 학습 끝</b> · 퀴즈 '+right+'/'+qs.length+' · 다음엔 이 문제를 AI 없이 Bambu Studio에서 바로 고쳐 보기.<button type="button" class="key" data-ln="restart">처음부터 다시</button></div>':'');
+  }
+  return h;
+}
+function lDir(k,C){var c=C.o.changes.filter(function(x){return x.key===k;})[0];if(!c)return 'up';var a=gv(S.slice.status==='applied'&&S.slice.undo?S.slice.undo.settings:S.settings,k),b=c.to;
+  if(typeof b==='number'&&typeof a==='number')return b>=a?'up':'dn';
+  if(k==='support')return b==='none'?'dn':'up';if(k==='bedLevel')return b==='on'?'up':'dn';if(k==='orient')return Number(b)===0?'up':'dn';if(k==='wallGen')return b==='arachne'?'up':'dn';
+  return Number(b)>=Number(a)?'up':'dn';}
+function lRow(k,cls,tag,C){var x=TIPS[k]||{},c=C.o.changes.filter(function(q){return q.key===k;})[0];
+  return '<div class="ln-r '+cls+'"><span class="ln-tag">'+tag+'</span><b>'+esc(LABEL[k])+'</b>'+(c?' <span class="num">→ '+esc(fmtVal(k,c.to))+'</span>':'')+
+    '<p>'+esc(c&&c.rule&&JUDGE[c.rule]?c.rule+' 「'+JUDGE[c.rule][0]+'」 · ':'')+esc(x.s||'')+'</p>'+(cls==='extra'&&x.w?'<p class="note">이 설정은 주로: '+esc(x.w)+'</p>':'')+'</div>';}
+function lQuizHtml(L){
+  var ks=KEYS.filter(function(k){return TIPS[k]&&TIPS[k].w;});if(L.qk==null||ks.indexOf(L.qk)<0)L.qk=ks[Math.floor(Math.random()*ks.length)];
+  var k=L.qk,x=TIPS[k],others=lShuffle(ks.filter(function(q){return q!==k;}),k+(L.qn||0)).slice(0,3),opts=lShuffle(others.concat([k]),'q'+k+(L.qn||0)),a=L.qans;
+  return '<p class="ln-q">증상 · <b>「'+esc(x.w)+'」</b><br>이럴 때 먼저 만지는 설정은?</p><div class="ln-qopts">'+opts.map(function(q){var cls=a?(q===k?' ok':q===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qans" data-v="'+q+'"'+(a?' disabled':'')+'>'+esc(LABEL[q])+'</button>';}).join('')+'</div>'+
+    (a?'<div class="ln-fb '+(a===k?'ok':'ng')+'">'+(a===k?'정답!':'정답은 「'+esc(LABEL[k])+'」')+'<br>'+esc(x.s)+(x.c?' · '+esc(x.c):'')+'<br><span class="note">Bambu Studio 위치: '+esc(lPath(k))+'</span></div><div class="ln-acts"><button type="button" class="key go" data-ln="qnext">다음 문제</button></div>':'');
+}
+function lMeHtml(){lInit();var rows=KEYS.map(function(k){var r=S.learnM[k]||{ok:0,n:0,streak:0},lv=lLevel(k);return '<div class="ln-me lv'+lv+'"><b>'+esc(LABEL[k])+'</b><span class="ln-bar"><i style="width:'+(lv*33.4)+'%"></i></span><span class="num">'+['아직','배우는 중','익숙','숙달'][lv]+' · '+r.ok+'/'+r.n+'</span><span class="note">'+esc(lPath(k))+'</span></div>';}).join('');
+  var m=KEYS.filter(function(k){return lLevel(k)===3;}).length;return '<p class="ln-q">숙달한 설정 <b>'+m+'</b> / '+KEYS.length+'개 · 2번 연속 맞히면 숙달</p><div class="ln-mes">'+rows+'</div><div class="ln-acts"><button type="button" class="key" data-ln="reset">기록 초기화</button></div>';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ln]');if(!b||b.tagName==='INPUT')return;var L=S.learn||(S.learn={}),a=b.dataset.ln;
+  if(a==='toggle'){S.learnOpen=!S.learnOpen;bus({t:'ev',kind:'참여자',detail:'슬라이싱 학습하기 '+(S.learnOpen?'열기':'닫기')});renderLearn();if(S.learnOpen)$('learn').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(a==='tab'){L.tab=b.dataset.v;}
+  else if(a==='submit'){L.step=2;var C=lCase();if(C){C.keys.forEach(function(k){lMark(k,!!L.pick[k]);});KEYS.forEach(function(k){if(L.pick[k]&&C.keys.indexOf(k)<0)lMark(k,false);});}bus({t:'ev',kind:'참여자',detail:'학습: 예측 제출 '+Object.keys(L.pick).filter(function(k){return L.pick[k];}).join(',')});}
+  else if(a==='step'){L.step=Number(b.dataset.v);}
+  else if(a==='qa'){L.qa[b.dataset.k]=b.dataset.v;var C2=lCase();if(C2)lMark(b.dataset.k,b.dataset.v===lDir(b.dataset.k,C2));}
+  else if(a==='restart'){L.step=1;L.pick={};L.checks={};L.qa={};}
+  else if(a==='qans'){L.qans=b.dataset.v;lMark(L.qk,L.qans===L.qk);bus({t:'ev',kind:'참여자',detail:'학습 퀴즈: '+L.qk+(L.qans===L.qk?' 정답':' 오답')});}
+  else if(a==='qnext'){L.qn=(L.qn||0)+1;L.qans=null;var ks=KEYS.filter(function(k){return TIPS[k]&&TIPS[k].w;}),cand=ks.filter(function(k){return k!==L.qk;});cand.sort(function(p,q){return lLevel(p)-lLevel(q);});L.qk=cand[Math.floor(Math.random()*Math.min(5,cand.length))];}
+  else if(a==='reset'){S.learnM={};lsave();}
+  renderLearn();});
+document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.ln)return;var L=S.learn||(S.learn={});
+  if(t.dataset.ln==='pick'){L.pick[t.dataset.k]=t.checked;renderLearn();}
+  else if(t.dataset.ln==='check'){L.checks[t.dataset.k]=t.checked;renderLearn();}});
+
 function renderProposal(){
   var box=$('proposal'),out='';
   /* slicing proposal → 아래 창 (두 번째 스케치: 왼쪽 AI 제안 · 가운데 내용 · 오른쪽 결과 이미지와 모델) */
@@ -2373,7 +2491,7 @@ $('micBtn').addEventListener('click',function(){
     rec.start();setMic(true);sayNote('인식 내용은 입력칸에 표시됨. 발화 종료 후 「제안 제출」 선택 요망.');
   }catch(err){rec=null;setMic(false);sayNote('현재 보기에서 음성 입력 불가. 입력칸에 직접 입력 요망.');}
 });
-function render(){renderRoster();renderLog();renderProposal();renderInput();renderFacts();drawModel();var sc=$('chScroll');sc.scrollTop=sc.scrollHeight;}
+function render(){renderRoster();renderLog();renderProposal();renderInput();renderFacts();drawModel();renderLearn();var sc=$('chScroll');sc.scrollTop=sc.scrollHeight;}
 
 /* ---------- events ---------- */
 $('form').addEventListener('submit',function(e){e.preventDefault();var v=$('goal').value;if(v.trim()){$('goal').value='';send(v);}});
