@@ -542,6 +542,7 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 
 .gcx{border:1px solid var(--line-hi);background:var(--well);padding:.6em .7em;display:flex;flex-direction:column;gap:.45em}
 .gcx .key{align-self:flex-start;min-width:260px}
+.r-pimg .ph .gc-btn{margin-left:auto;height:26px;padding:0 12px;font-size:12px;border-color:var(--command);color:var(--command)}
 .gcx-st{margin:0;font-size:12.5px;color:var(--command)}
 
 /* 고수 팁 */
@@ -2097,11 +2098,12 @@ function gcBox(){var g=S.gcLast;return '<div class="gcx"><div class="bsx-h"><spa
   (g?'<p class="gcx-st num">'+esc(g.file)+' · 레이어 '+g.layers+' · 단순 계산 시간 '+fmtTime(g.min)+' · 필라멘트 '+g.meters.toFixed(2)+'m ('+g.grams.toFixed(1)+'g)</p>':'')+
   '<p class="note">이 브라우저 안의 간이 슬라이서로 만든 파일이라 Bambu Studio 결과와 다름(서포트 미생성, 시작 코드 일반형). 실제 출력은 위 「Bambu Studio로 내보내기」로 슬라이스한 파일 사용.</p></div>';}
 function gcExport(){
-  var r;try{r=sliceGcode(S.model,S.settings);}catch(e){say('notice','G-code 생성 실패: '+e.message,'slice');render();return;}
-  var tag=(UT.run&&UT.pid?UT.pid+'_'+utId()+'_':'')+r.name+'_'+String(S.settings.layerHeight).replace('.','')+'mm',file=tag.replace(/[^\w-]+/g,'_')+'.gcode';
+  var po=S.slice.proposal&&S.slice.status!=='applied'&&typeof picked==='function'?picked():null,gst=po&&po.after?po.after:S.settings;
+  var r;try{r=sliceGcode(S.model,gst);}catch(e){say('notice','G-code 생성 실패: '+e.message,'slice');render();return;}
+  var tag=(UT.run&&UT.pid?UT.pid+'_'+utId()+'_':'')+r.name+(po?'_proposal'+(S.slice.proposal.options.indexOf(po)+1):'')+'_'+String(gst.layerHeight).replace('.','')+'mm',file=tag.replace(/[^\w-]+/g,'_')+'.gcode';
   var blob=new Blob([r.text],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
   S.gcLast={file:file,layers:r.layers,min:r.min,grams:r.grams,meters:r.meters};
-  bus({t:'ev',kind:'참여자',detail:'G-code 내려받기: '+file});renderProposal();
+  bus({t:'ev',kind:'참여자',detail:'G-code 내려받기: '+file});say('notice','G-code 내려받음 · '+file+' · 레이어 '+r.layers+' · 필라멘트 '+r.grams.toFixed(1)+'g. 브라우저 시연용 슬라이서 결과라 실제 출력은 Bambu Studio로 슬라이스한 파일 사용 요망.','slice');render();
 }
 /* ---------- 고수 팁: 한국 3D프린팅 커뮤니티 말투로 슬라이싱 기능 설명 ---------- */
 var TIPS={
@@ -2256,8 +2258,8 @@ function renderProposal(){
     var has=function(k){return o.changes.some(function(c){return c.key===k;});},img=has('orient')?RES.orient:(has('wallLoops')||has('infill'))?RES.wall:null;
     var pv=S.model.kind?previewSvg(base.settings,o.after,nOf(o)):'';
     var vc=document.querySelector('.fr-bot .vcol');if(vc)vc.classList.toggle('pv-on',!!pv);
-    if(pv)$('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b></div><div class="pv">'+pv+'</div>';
-    else $('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b><span>제안 '+nOf(o)+'</span></div>'+(img?'<img src="'+img+'" alt="제안 '+nOf(o)+'로 출력했을 때의 모습">':'<div class="none">본 제안의 결과 이미지 없음. 벽 · 인필 · 출력 방향 변경만 준비됨.</div>');
+    if(pv)$('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b><button type="button" class="key sm gc-btn" data-act="gcode" title="현재 미리보기 중인 설정으로 G-code 받기 (브라우저 시연용 슬라이서)">G-code 내보내기</button></div><div class="pv">'+pv+'</div>';
+    else $('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b><span>제안 '+nOf(o)+'</span><button type="button" class="key sm gc-btn" data-act="gcode" title="현재 미리보기 중인 설정으로 G-code 받기 (브라우저 시연용 슬라이서)">G-code 내보내기</button></div>'+(img?'<img src="'+img+'" alt="제안 '+nOf(o)+'로 출력했을 때의 모습">':'<div class="none">본 제안의 결과 이미지 없음. 벽 · 인필 · 출력 방향 변경만 준비됨.</div>');
   }  /* modeling proposal */
   var M=S.mod.proposal;
   if(M&&S.mod.status!=='thinking'){
