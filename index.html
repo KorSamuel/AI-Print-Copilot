@@ -543,6 +543,18 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .gcx{border:1px solid var(--line-hi);background:var(--well);padding:.6em .7em;display:flex;flex-direction:column;gap:.45em}
 .gcx .key{align-self:flex-start;min-width:260px}
 .gcx-st{margin:0;font-size:12.5px;color:var(--command)}
+
+/* 고수 팁 */
+.m-tip .w{color:#7FD0FF}.m-tip .t{color:#CFE9FF;white-space:pre-line}
+.m-tip{background:rgba(40,90,130,.12);border-left:3px solid #4FA8E0}
+.fc-q{margin-left:4px;width:20px;height:20px;border:1px solid #4FA8E0;background:transparent;color:#7FD0FF;font:700 12px/1 var(--font-num,monospace);cursor:pointer;border-radius:50%;padding:0;flex:0 0 auto}
+.fc-q[aria-expanded=true]{background:#4FA8E0;color:#06121c}
+.fc-q.sm{width:16px;height:16px;font-size:10px;vertical-align:1px}
+.tipbox{margin-top:6px;border:1px solid #2d5b7a;background:rgba(20,50,75,.45);padding:8px 10px;font-size:12.5px;line-height:1.55;color:#D5ECFA}
+.tipbox b{display:block;color:#7FD0FF;font-size:12px;margin-bottom:3px}
+.tipbox p{margin:2px 0}.tipbox i{font-style:normal;color:#7FD0FF;margin-right:4px;font-weight:700}
+.fb-tiphint{color:#7FD0FF;font-size:12px}.fb-tiphint b{color:#7FD0FF}
+.tipbox .tipc{color:#FFD98A}.tipbox .tipc i{color:#FFD98A}
 /* 문제 맞춤 설정판 */
 .fb{border:1px solid var(--line-hi);background:var(--well);display:flex;flex-direction:column}
 .fb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:.45em .6em;border-bottom:1px solid var(--line)}
@@ -1026,7 +1038,7 @@ function loadJob(id,opt){
   S.settings=fillDef(copy(j.settings));S.base={timeMin:j.base.timeMin,grams:j.base.grams,vol:analyze(S.model).vol};
   S.prio=j.prio;S.unit='slice';S.err=null;S.jobName=j.who;S.jobCat=j.cat||'';
   S.slice={status:'idle',proposal:null,picked:null,undo:null};S.mod={status:'idle',proposal:null,preview:null};
-  var brief='사령관님, 「'+j.who+'」 건 보고드립니다. '+(j.prob?'확인된 문제점은 '+j.prob+'입니다. ':'')+'무엇을 해야 하겠습니까?';
+  var brief='사령관님, 「'+j.who+'」 건 보고드립니다. '+(j.prob?'확인된 문제점은 '+j.prob+'입니다. ':'')+'뭘 해야하겠습니까?';
   if(opt.ut){S.msgs=[];S.history=[];say('ai',brief,'slice');}
   else{var n=addSampleHist();
     say('ai',brief+' 입력칸에 예시 명령을 넣어 두었습니다.'+(/\d+\s*%/.test(j.goal)?' 예시에는 조건 「'+(j.goal.match(/[^.。]*\d+\s*%[^.。]*/)||[''])[0].trim()+'」이 들어 있으니 필요 없으면 지우고 보내시기 바랍니다.':''),'slice');}
@@ -1684,6 +1696,7 @@ function send(goal,opt){
   var u=S.unit;if(S[u==='slice'?'slice':'mod'].status==='thinking')return;
   say('player',goal);
   if(!WOZ.on)bus({t:'ev',kind:'참여자',detail:'말함('+(u==='slice'?'슬라이싱':'모델링')+'): '+goal});
+  if(tipIsQuestion(goal)){var tf=tipFind(goal);if(tf.length){tf.slice(0,3).forEach(function(x){say('tip',tipText(x),u);});bus({t:'ev',kind:'참여자',detail:'설정 설명 요청: '+tf.map(function(x){return x.t;}).join(', ')});render();return;}}
   if(u==='model'&&S.model.kind&&S.model.kind!=='tag'){say('notice','본 작업물은 모델링 유닛 수정 미지원(키링 평판만 지원). 설정으로 해결할 문제는 대상을 슬라이싱으로 변경 후 재요청 요망. 형상 변경 필요 시 CAD에서 직접 수정 요망.','model');render();return;}
   dispatch(u,goal,opt||{});
 }
@@ -1840,7 +1853,7 @@ function renderRoster(){
 
 /* ---------- channel ---------- */
 function renderLog(){
-  var h=S.msgs.map(function(m){var w=m.role==='player'?'작업자':m.role==='ai'?'부관':'공지';return '<div class="m m-'+m.role+(m.role==='ai'&&!m.typed?' typing':'')+'"><span class="w">'+w+'</span><span class="t">'+esc(m.text)+'</span></div>';}).join('');
+  var h=S.msgs.map(function(m){var w=m.role==='player'?'작업자':m.role==='ai'?'부관':m.role==='tip'?'고수 팁':'공지';return '<div class="m m-'+m.role+(m.role==='ai'&&!m.typed?' typing':'')+'"><span class="w">'+w+'</span><span class="t">'+esc(m.text)+'</span></div>';}).join('');
   if(!S.msgs.length)h='<div class="empty"><b>수신 명령 없음</b><p>대상 유닛 선택 후 원하는 결과 입력 요망. 슬라이싱 유닛은 설정 변경안 2개와 근거, 모델링 유닛은 CAD 명령 목록 제시. 승인 전 변경 사항 없음.</p><div class="acts"><button type="button" class="key sm go" data-ex="'+esc(EX[S.unit][0])+'">예시 목표로 시작하기</button></div>'+(S.unit==='slice'?'<p class="note">샘플 시나리오 시작 시 모델, 설정, 예상값, 이전 기록 일괄 입력.</p><div class="scns">'+jobBtns()+'</div>':'')+'</div>';
   if(S.think)h+='<div id="thinkBox" aria-live="polite"></div>';
   if(S.err){var E=ERR[S.err.code]||ERR.network,refused=S.err.code==='refused';
@@ -1906,14 +1919,14 @@ function focusBoard(P,o,base,applied){
   var h='<section class="fb'+(anim?' anim':'')+'" aria-label="슬라이서 설정 전체"><div class="fb-h"><span class="lbl">슬라이서 설정 전체 · '+total+'개</span>'+
     '<div class="fb-seg" role="group" aria-label="설정 정렬 방식"><button type="button" data-fb="focus" aria-pressed="'+(mode==='focus')+'">문제 맞춤 정렬</button><button type="button" data-fb="base" aria-pressed="'+(mode==='base')+'">기본 순서 · Bambu Studio</button></div></div>';
   if(mode==='focus'){
-    h+='<p class="fb-goal">「'+esc(P.goal.length>40?P.goal.slice(0,40)+'…':P.goal)+'」 — '+(cats.length?cats.map(function(c){return '<b>'+FB_CATN[c]+'</b>';}).join(' · ')+' 문제에 ':'')+'영향을 주는 설정 <b>'+hot.length+'개</b>를 맨 위로 올림. 나머지 '+(total-hot.length)+'개는 아래로.</p><div class="fb-hot">'+
+    h+='<p class="fb-goal">「'+esc(P.goal.length>40?P.goal.slice(0,40)+'…':P.goal)+'」 — '+(cats.length?cats.map(function(c){return '<b>'+FB_CATN[c]+'</b>';}).join(' · ')+' 문제에 ':'')+'영향을 주는 설정 <b>'+hot.length+'개</b>를 맨 위로 올림. 나머지 '+(total-hot.length)+'개는 아래로.<br><span class="fb-tiphint">카드의 <b>?</b>를 누르거나 입력칸에 「브림이 뭐야?」처럼 물으면 고수 팁(커뮤니티 말투 설명)이 뜸.</span></p><div class="fb-hot">'+
       hot.map(function(x,i){var m=M[x.k]||{tab:'',grp:'',name:LABEL[x.k]},pk=x.kind==='pick',ch=pk?x.c:null;
         var tag=pk?(applied?'<span class="fc-tag ok">반영됨</span>':'<span class="fc-tag chg">제안 '+(P.options.indexOf(o)+1)+'에서 변경</span>'):x.kind==='other'?'<span class="fc-tag alt">다른 제안에서 변경</span>':'<span class="fc-tag rel">관련 · 지금 값 유지</span>';
         var val=pk?'<span class="cur">'+esc(cur(x.k))+'</span><span class="fc-ar" aria-hidden="true">→</span><span class="to">'+esc(fmtVal(x.k,ch.to))+'</span>':'<span class="to now">'+esc(fmtVal(x.k,gv(S.settings,x.k)))+'</span>';
-        var tx=!!TXT[x.k]||x.k==='orient';return '<div class="fc '+x.kind+'" style="--i:'+i+'"><div class="fc-top"><span class="fc-rank num">'+(i+1)+'</span><span class="fc-loc">'+esc(m.tab+(m.grp&&m.grp!==m.name?' · '+m.grp:''))+'</span>'+tag+'</div>'+
+        var tx=!!TXT[x.k]||x.k==='orient';return '<div class="fc '+x.kind+'" style="--i:'+i+'"><div class="fc-top"><span class="fc-rank num">'+(i+1)+'</span><span class="fc-loc">'+esc(m.tab+(m.grp&&m.grp!==m.name?' · '+m.grp:''))+'</span>'+tag+(TIPS[x.k]?'<button type="button" class="fc-q" data-tipk="'+x.k+'" aria-expanded="'+(S.tipOpen===x.k)+'" title="고수 팁 보기">?</button>':'')+'</div>'+
           '<div class="fc-name">'+esc(m.name)+(m.name!==LABEL[x.k]?'<small>'+esc(LABEL[x.k])+'</small>':'')+'</div><div class="fc-val num">'+val+'</div>'+
           (pk&&!applied?'<div class="fc-ed"><span class="lbl">제안값 수정</span>'+editCell(x.k,ch)+'</div>':'')+
-          (x.eff?'<div class="fc-eff">'+esc(x.eff)+'</div>':'')+(x.why?'<div class="fc-why">'+esc(x.why)+'</div>':'')+'</div>';}).join('')+'</div>';
+          (x.eff?'<div class="fc-eff">'+esc(x.eff)+'</div>':'')+(x.why?'<div class="fc-why">'+esc(x.why)+'</div>':'')+(S.tipOpen===x.k?tipHtml(x.k):'')+'</div>';}).join('')+'</div>';
     h+='<div class="fb-sep"><span>그 밖의 설정 '+(total-hot.length)+'개</span><small>이번 문제와 관련 적음 · 펼쳐서 확인</small></div><div class="fb-rest">';
     Object.keys(ADV).forEach(function(t){var rows=[];ADV[t].forEach(function(g){g[1].forEach(function(r){if(r[5]&&hotK[r[5]])return;rows.push('<div class="fbr"><span>'+esc(r[1])+'</span><span class="num">'+fbAdvTxt(r)+'</span></div>');});});
       if(rows.length)h+='<details><summary>'+esc(t)+' <small>'+rows.length+'개</small></summary>'+rows.join('')+'</details>';});
@@ -1922,11 +1935,12 @@ function focusBoard(P,o,base,applied){
     h+='</div>';
   }else{
     h+='<p class="fb-goal">Bambu Studio와 같은 순서. 문제와 관련된 설정은 <b class="hl">초록 표시</b>지만 위치는 그대로 — 직접 찾아야 함.</p><div class="fb-base">';
-    Object.keys(ADV).forEach(function(t){h+='<div class="fb-tab">'+esc(t)+'</div>';ADV[t].forEach(function(g){h+='<div class="fb-grp">'+esc(g[0])+'</div>'+g[1].map(function(r){var hk=r[5]&&hotK[r[5]];return '<div class="fbr'+(hk?' hot':'')+'"><span>'+esc(r[1])+'</span><span class="num">'+fbAdvTxt(r)+'</span></div>';}).join('');});});
+    Object.keys(ADV).forEach(function(t){h+='<div class="fb-tab">'+esc(t)+'</div>';ADV[t].forEach(function(g){h+='<div class="fb-grp">'+esc(g[0])+'</div>'+g[1].map(function(r){var hk=r[5]&&hotK[r[5]];return '<div class="fbr'+(hk?' hot':'')+'"><span>'+esc(r[1])+(r[5]&&TIPS[r[5]]?' <button type="button" class="fc-q sm" data-tipk="'+r[5]+'" aria-expanded="'+(S.tipOpen===r[5])+'" title="고수 팁 보기">?</button>':'')+'</span><span class="num">'+fbAdvTxt(r)+'</span></div>'+(r[5]&&S.tipOpen===r[5]?tipHtml(r[5]):'');}).join('');});});
     h+='<div class="fb-tab">배치 · 장비</div>'+['orient','bedLevel'].map(function(k){return '<div class="fbr'+(hotK[k]?' hot':'')+'"><span>'+esc(M[k].name)+'</span><span class="num">'+esc(fmtVal(k,gv(S.settings,k)))+'</span></div>';}).join('')+'</div>';
   }
   return h+'</section>';
 }
+document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('[data-tipk]');if(!q)return;e.preventDefault();var k=q.dataset.tipk;S.tipOpen=S.tipOpen===k?null:k;if(S.tipOpen)bus({t:'ev',kind:'참여자',detail:'고수 팁 열람: '+(TIPS[k]?TIPS[k].t:k)});renderProposal();});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fb]');if(!b)return;S.fbMode=b.dataset.fb;bus({t:'ev',kind:'참여자',detail:'설정판 보기: '+(S.fbMode==='focus'?'문제 맞춤 정렬':'기본 순서')});renderProposal();var f=document.querySelector('#pdet .fb');if(f)f.scrollIntoView({block:'nearest'});});
 
 /* ---------- Bambu Studio로 내보내기: 사용자 프리셋 JSON (File → Import → Import Configs) ---------- */
@@ -2048,6 +2062,40 @@ function gcExport(){
   S.gcLast={file:file,layers:r.layers,min:r.min,grams:r.grams,meters:r.meters};
   bus({t:'ev',kind:'참여자',detail:'G-code 내려받기: '+file});renderProposal();
 }
+/* ---------- 고수 팁: 한국 3D프린팅 커뮤니티 말투로 슬라이싱 기능 설명 ---------- */
+var TIPS={
+ layerHeight:{t:'레이어 높이',re:/레이어 ?높이|층 ?높이|적층 ?높이|레이어 두께/,s:'한 층을 얼마나 두껍게 쌓냐임. 0.2가 국룰 기본값.',up:'올리면(0.28) 빨리 뽑히는 대신 층 결이랑 곡면 계단이 대놓고 보임.',dn:'내리면(0.12~0.16) 표면 매끈해지고 작은 글자도 살아나는데, 층 수가 늘어서 시간 꽤 먹음.',w:'곡면 계단 거슬리거나 글씨 뭉개질 때 제일 먼저 만지는 값.',c:'0.08 같은 극단값은 시간 폭탄임. 시간 조건 있으면 적응형 레이어 높이 같이 보셈.'},
+ wallSpeed:{t:'외벽 속도',re:/외벽 ?속도|바깥 ?벽 ?속도|outer ?wall ?speed/i,s:'제일 바깥 껍데기 그리는 속도임. 눈에 보이는 면이라 품질 체감 제일 큼.',up:'올리면 시간은 줄지만 모서리 뭉개지고 링잉(물결무늬) 생기기 쉬움.',dn:'내리면 작은 윤곽이랑 글자 엣지가 또렷해짐. 층끼리도 좀 더 잘 붙음.',w:'글자·디테일 뭉개짐, 표면 결 거슬릴 때.',c:'외벽만 늦추면 시간 손해 생각보다 적음. 전체 속도 다 낮출 필요 없음.'},
+ infill:{t:'내부 채움(인필) 밀도',re:/인필|내부 ?채움|채움 ?밀도|infill/i,s:'속을 몇 % 채우냐임. 보통 15% 언저리면 충분함.',up:'올리면 무게·강도 늘고 필라 많이 먹음. 근데 강도는 생각보다 벽 수 영향이 더 큼.',dn:'내리면 빨리 뽑히고 필라 아낌. 너무 낮으면 윗면 꺼짐(필로잉) 생김.',w:'무게감 필요하거나, 반대로 시간·소재 아끼고 싶을 때.',c:'"튼튼하게"면 인필부터 올리는 게 아니라 벽 수랑 출력 방향부터 보는 게 국룰.'},
+ wallLoops:{t:'벽 수(벽 루프)',re:/벽 ?수|벽 ?루프|월 ?루프|벽 ?개수|perimeter|wall ?loop/i,s:'바깥 껍데기를 몇 바퀴 두르냐임. 기본 2바퀴.',up:'올리면(4~5) 고리·얇은 부분이 확 튼튼해짐. 얇은 부분은 사실상 벽으로 꽉 차버림.',dn:'내리면 시간·필라 아끼는데 얇은 부위가 약해짐. 2 밑으로는 비추.',w:'키링 고리, 걸쇠처럼 힘 받는 얇은 부분 부러질 때.',c:'벽 수 늘리면 인필 늘리는 것보다 강도 체감 큼. 대신 무게도 같이 늚.'},
+ support:{t:'서포트',re:/서포트|지지대|support/i,s:'허공에 뜬 부분 밑에 받침 깔아주는 거임. 트리(나무형)랑 일반(격자) 있음.',up:'켜면 오버행 처짐은 잡히는데 떼는 게 일임. 붙은 면은 자국 남음.',dn:'끄면 깔끔하고 빠른데 45도 넘게 누운 면은 처지거나 우글우글해짐.',w:'아래를 향한 곡면, 다리·팔처럼 떠 있는 부분 있을 때.',c:'트리 서포트가 떼기 편해서 피규어엔 거의 국룰. 펫지는 서포트 떼기 빡셈.'},
+ wallGen:{t:'벽 생성기(아라크네/클래식)',re:/아라크네|클래식|벽 ?생성기|arachne|wall ?generator/i,s:'벽 선 폭을 고정할지(클래식), 자리 따라 바꿀지(아라크네) 정하는 옵션임.',up:'아라크네로 바꾸면 가는 획·작은 글자도 폭 줄여서 뽑아줌. 얇은 벽 겹침도 없음.',dn:'클래식은 벽이 한 바퀴로 쭉 이어져서 재봉선 하나라 표면이 깔끔한 편.',w:'이름표·로고처럼 가는 글자 뭉개질 때 아라크네.',c:'아라크네는 경로가 끊겨서 재봉선 자국이 늘 수 있음. 노즐보다 가는 획(0.4노즐에 0.3mm)은 설정으로 한계 있음.'},
+ lineWidth:{t:'외벽 선 폭',re:/선 ?폭|라인 ?폭|압출 ?폭|line ?width/i,s:'노즐에서 짜내는 선 굵기임. 0.4 노즐이면 0.42 언저리가 기본.',up:'굵게 하면 튼튼하고 빨리 덮이는데 디테일 뭉개짐.',dn:'가늘게 하면 작은 글자·얇은 획 표현 좋아짐. 대신 시간 늘고 압출 불안해질 수 있음.',w:'글자 뭉개짐 잡을 때 레이어 높이랑 같이.',c:'노즐 지름보다 많이 가늘게는 못 함. 진짜 디테일 원하면 0.2 노즐 교체가 답.'},
+ xyHole:{t:'구멍 XY 보정',re:/구멍 ?(xy)? ?보정|xy ?보정|홀 ?보정|공차|hole ?compensation/i,s:'구멍이랑 틈을 몇 mm 키울지 보정하는 값임. 구멍은 원래 좀 작게 뽑힘.',up:'올리면(+) 구멍이 커져서 축·볼트가 헐겁게 들어감.',dn:'내리면 빡빡해짐.',w:'조립품이 뻑뻑하게 안 들어가거나, 반대로 헐렁할 때.',c:'0.05~0.1씩 조금씩 바꿔가며 테스트하는 게 국룰. 한 번에 크게 바꾸면 반대로 헐렁해짐.'},
+ elefant:{t:'코끼리발 보정',re:/코끼리 ?발|코끼리발 ?보정|엘리펀트|elephant/i,s:'첫 층이 눌려서 바깥으로 퍼지는 거(코끼리발) 미리 안쪽으로 당겨주는 값임.',up:'올리면 바닥 테두리가 덜 퍼져서 조립·끼움부가 맞음.',dn:'0이면 보정 없음. 첫 층 퍼짐 그대로.',w:'바닥 쪽만 뻑뻑해서 안 끼워질 때, 바닥 모서리가 립처럼 튀어나올 때.',c:'원인이 베드 온도 과하거나 Z가 너무 눌린 거일 수도 있음. 보정만 키우지 말고 레벨링도 같이 보셈.'},
+ nozzleTemp:{t:'노즐 온도',re:/노즐 ?온도|핫엔드 ?온도|압출 ?온도|nozzle ?temp/i,s:'필라 녹이는 온도임. PLA면 210~220 언저리.',up:'올리면 층끼리 더 잘 붙어서 강도 좋아짐. 대신 실끌림·처짐 늘어남.',dn:'내리면 실끌림 줄고 디테일 깔끔한데 층간 접착 약해져서 툭 부러질 수 있음.',w:'층 따라 쪼개지듯 부러질 때(올림), 거미줄 실끌림 심할 때(내림).',c:'뱀부에선 필라멘트 프리셋 쪽 값임. 5도씩 바꿔보는 게 안전빵.'},
+ brim:{t:'브림',re:/브림|brim|생쥐 ?귀|마우스 ?이어/i,s:'바닥 둘레에 얇은 테두리 한 겹 더 깔아서 베드에 붙는 면적 늘리는 거임.',up:'넓히면(5mm~) 작은 바닥도 안 떨어지고 모서리 들뜸 줄어듦.',dn:'없으면 후가공 편한데, 바닥 작은 건 출력 중에 떨어져서 스파게티 각.',w:'키캡처럼 바닥 작은 거, 모서리 들뜨는 거, 높고 가는 거.',c:'브림 간격(갭) 0으로 줘야 출력물이랑 붙어서 효과 있음. 다 뽑고 떼는 후가공은 감수해야 함.'},
+ firstSpeed:{t:'첫 레이어 속도',re:/첫 ?(레이어|층) ?속도|초기 ?레이어 ?속도|first ?layer ?speed/i,s:'맨 첫 층 깔 때 속도임. 첫 층이 반은 먹고 들어감.',up:'올리면 시간 아주 조금 줄지만 안착 불량 확률 확 올라감.',dn:'내리면(20~30mm/s) 선이 베드에 꾹 눌려 붙을 시간이 생겨서 안착 좋아짐.',w:'출력 중에 떨어지거나 첫 층부터 들뜰 때.',c:'느리게 한다고 다 해결 안 됨. 베드 세척(퐁퐁)이랑 레벨링 같이 봐야 함.'},
+ bedTemp:{t:'베드 온도',re:/베드 ?온도|bed ?temp|플레이트 ?온도/i,s:'베드 데우는 온도임. PLA에 텍스처 PEI면 55~65 언저리.',up:'올리면 잘 붙음. 근데 너무 올리면 바닥이 물러져서 코끼리발 생김.',dn:'내리면 코끼리발 덜한데 안착력 떨어짐.',w:'첫 층 안 붙을 때 5도씩 올려봄.',c:'쿨플(쿨 플레이트)이냐 텍스처 PEI냐에 따라 적정값 다름. 플레이트 종류 맞게 골랐는지부터 확인하셈.'},
+ bedLevel:{t:'베드 레벨링',re:/레벨링|베드 ?수평|오토 ?레벨링|leveling/i,s:'출력 전에 베드 높이를 쭉 재서 노즐 높이 맞추는 거임.',up:'켜면 출력 전에 시간 좀 들지만 첫 층 두께가 고르게 깔림.',dn:'끄면 바로 시작해서 빠른데, 베드 틀어져 있으면 한쪽만 안 붙음.',w:'한쪽 모서리만 계속 들뜨거나, 플레이트 바꾼 직후.',c:'레벨링 켜도 안 붙으면 플레이트 기름때 문제일 확률 높음. 퐁퐁 세척이 국룰.'},
+ orient:{t:'출력 방향',re:/출력 ?방향|눕혀|세워|방향 ?바꿔|orientation/i,s:'모델을 베드에 어떤 자세로 올리냐임. 강도·표면·서포트 다 여기서 갈림.',up:'눕히면 힘 받는 방향이 층 방향이랑 엇갈려서 튼튼해짐.',dn:'세우면 자리 덜 차지하는데 층 따라 쪼개지기 쉬움.',w:'층 따라 쪼개지듯 부러질 때 제일 먼저 확인.',c:'FDM은 층과 층 사이가 제일 약함. 힘 방향이랑 층 방향 생각해서 눕히는 게 국룰.'}
+};
+var TIPS_EXTRA=[
+ {t:'래프트',re:/래프트|raft/i,s:'모델 밑에 일회용 바닥판을 통째로 깔고 그 위에 뽑는 거임.',c:'브림보다 안착은 확실한데 바닥면이 거칠어지고 필라 많이 먹음. 요즘 PEI 베드에선 거의 안 씀.'},
+ {t:'다림질',re:/다림질|아이로닝|ironing/i,s:'윗면을 노즐로 한 번 더 살살 문질러서 매끈하게 만드는 기능임.',c:'평평한 윗면에만 효과 있음. 시간 꽤 늘고, 글자 같은 작은 면은 구멍(빵꾸) 날 수 있음.'},
+ {t:'재봉선(이음매)',re:/재봉선|이음매|심 ?위치|seam/i,s:'층마다 벽 한 바퀴 시작·끝나는 자리에 생기는 세로 줄임.',c:'정렬(aligned)로 모서리에 숨기거나 뒤쪽으로 보내는 게 국룰. 아라크네 쓰면 자국 늘 수 있음.'},
+ {t:'실끌림(스트링)',re:/실 ?끌림|거미줄|스트링|stringing|리트랙션|후퇴/i,s:'이동할 때 노즐에서 흘러나온 필라가 거미줄처럼 남는 거임.',c:'온도 5도 내리기 + 필라 건조가 제일 효과 큼. 습한 필라면 뭘 해도 줄줄 샘.'},
+ {t:'오버행',re:/오버행|overhang|처짐/i,s:'아래 받침 없이 비스듬히 튀어나온 부분임. 보통 45도 넘으면 처지기 시작함.',c:'서포트 켜거나, 방향 바꿔서 오버행 자체를 줄이는 게 정석.'},
+ {t:'Z 오프셋',re:/z ?오프셋|z ?offset|노즐 ?높이/i,s:'노즐이랑 베드 사이 기준 간격을 미세하게 바꾸는 값임.',c:'뱀부는 자동이라 거의 안 만짐. 0.02씩 아주 조금만.'},
+ {t:'필라 건조',re:/건조|습기|눅눅/i,s:'필라멘트가 습기 먹으면 품질 확 떨어짐. 출력 전에 건조기 돌리는 거.',c:'"출력물 품질이 이상하다 → 건조부터 빡세게" 이게 커뮤니티 국룰임.'},
+ {t:'플레이트 종류',re:/쿨 ?플|텍스처 ?pei|스무스 ?pei|엔지니어링 ?플레이트|플레이트 ?종류/i,s:'쿨플·텍스처 PEI·스무스 PEI 등 베드 판 종류임. 종류마다 잘 붙는 필라랑 온도가 다름.',c:'슬라이서에서 고른 플레이트랑 실제 끼운 판이 같은지 꼭 확인. 다르면 온도가 엉뚱하게 잡힘.'},
+ {t:'스파게티',re:/스파게티|파스타/i,s:'출력물이 중간에 떨어지거나 쓰러져서 필라가 허공에 국수처럼 쌓인 상태임.',c:'대부분 안착 문제. 베드 세척 + 브림 + 첫 층 속도 낮추기부터.'}
+];
+function tipFind(text){var r=[];Object.keys(TIPS).forEach(function(k){if(TIPS[k].re.test(text))r.push(TIPS[k]);});TIPS_EXTRA.forEach(function(x){if(x.re.test(text))r.push(x);});return r;}
+function tipIsQuestion(text){return /(뭐야|뭐임|뭔데|뭐예요|뭔가요|뭐지|무슨 ?뜻|뜻이|설명|알려 ?줘|알려줄래|차이|어떤 ?거|뭘까|궁금|이란|란\?|이게 ?뭐|기능이 ?뭐)/.test(text);}
+function tipText(x){return '【'+x.t+'】 '+x.s+(x.up?'\n⬆ '+x.up:'')+(x.dn?'\n⬇ '+x.dn:'')+(x.w?'\n▸ 언제: '+x.w:'')+(x.c?'\n⚠ '+x.c:'');}
+function tipHtml(k){var x=TIPS[k];if(!x)return '';return '<div class="tipbox" role="note"><b>고수 팁 · '+esc(x.t)+'</b><p>'+esc(x.s)+'</p>'+(x.up?'<p><i>⬆</i> '+esc(x.up)+'</p>':'')+(x.dn?'<p><i>⬇</i> '+esc(x.dn)+'</p>':'')+(x.w?'<p><i>언제</i> '+esc(x.w)+'</p>':'')+(x.c?'<p class="tipc"><i>주의</i> '+esc(x.c)+'</p>':'')+'</div>';}
+
 function renderProposal(){
   var box=$('proposal'),out='';
   /* slicing proposal → 아래 창 (두 번째 스케치: 왼쪽 AI 제안 · 가운데 내용 · 오른쪽 결과 이미지와 모델) */
