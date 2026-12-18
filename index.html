@@ -733,7 +733,7 @@ body.ut-on #ex,body.ut-on .log .empty .scns,body.ut-on .log .empty .acts,body.ut
 .pv-leg .pd{font-size:12px;color:var(--data)}
 @media (max-width:760px){.fr-bot .vcol.pv-on{grid-template-rows:auto}}
 
-/* v17 세로 위계: AI 제안 → 결과 미리보기 → 반영하기 → 설정값 수정 / 입력창을 위로 */
+/* v18: 반영은 채팅 답(「응」 · 「반영해」)으로. 세로 위계: AI 제안 → 결과 미리보기 → 반영 상태 → 설정값 수정 / 입력창을 위로 */
 body.ut-on .console,body.exp-on .console,.console{height:auto;min-height:0;grid-template-rows:auto 600px 8px auto}
 .gut-row{visibility:hidden;pointer-events:none}
 .portcol{gap:56px}.ad-slot{min-height:120px}
@@ -1739,6 +1739,7 @@ function send(goal,opt){
   if(EXP.run&&EXP.cond==='A'){sayNote('금번 회차는 AI 미사용 진행.');return;}
   var u=S.unit;if(S[u==='slice'?'slice':'mod'].status==='thinking')return;
   say('player',goal);
+  if(sliceReply(goal)){if(!WOZ.on)bus({t:'ev',kind:'참여자',detail:'채팅 답: '+goal});return;}
   if(!WOZ.on)bus({t:'ev',kind:'참여자',detail:'말함('+(u==='slice'?'슬라이싱':'모델링')+'): '+goal});
   if(tipIsQuestion(goal)){var tf=tipFind(goal);if(tf.length){tf.slice(0,3).forEach(function(x){say('tip',tipText(x),u);});bus({t:'ev',kind:'참여자',detail:'설정 설명 요청: '+tf.map(function(x){return x.t;}).join(', ')});render();return;}}
   if(u==='model'&&S.model.kind&&S.model.kind!=='tag'){say('notice','본 작업물은 모델링 유닛 수정 미지원(키링 평판만 지원). 설정으로 해결할 문제는 대상을 슬라이싱으로 변경 후 재요청 요망. 형상 변경 필요 시 CAD에서 직접 수정 요망.','model');render();return;}
@@ -1779,8 +1780,8 @@ function onSlice(goal,raw,err){
   var opts=(raw&&Array.isArray(raw.options)?raw.options:[]).map(buildOption).filter(Boolean).slice(0,2);
   opts.forEach(function(o,i){o.id='AB'[i];o.flags=flags(o,c);});
   var xr=(raw&&Array.isArray(raw.rules)?raw.rules:[]).map(function(r){return String(r).toUpperCase();}).filter(function(r){return JUDGE[r];});
-  say('ai',voice(dnk(String(raw&&raw.reply||'변경안 생성에 실패했습니다.')).slice(0,400),!raw||!raw.reply?'fail':!opts.length?'stop':(xrC1(raw)?'cmd':'ok'),goal)+(opts.length?(openMenu(false),'\n하단 창에 제안 '+opts.length+'개 띄워 두었습니다. 확인 부탁드립니다!'):'')+(xr.length&&!opts.length?'\n적용한 판단 기준은 '+xr.map(function(r){return r+' 「'+JUDGE[r][0]+'」';}).join(' · ')+'입니다.':''),'slice');
-  if(opts.length){var rec=String(raw.recommended||'A');S.slice.proposal={goal:goal,options:opts,constraints:c,recommended:opts.some(function(o){return o.id===rec;})?rec:'A',evidence:String(raw.evidence||'').slice(0,160)};S.slice.picked=S.slice.proposal.recommended;S.slice.status='proposed';}
+  say('ai',voice(dnk(String(raw&&raw.reply||'변경안 생성에 실패했습니다.')).slice(0,400),!raw||!raw.reply?'fail':!opts.length?'stop':(xrC1(raw)?'cmd':'ok'),goal)+(opts.length?(openMenu(false),'\n하단 창에 제안 '+opts.length+'개 띄워 두었습니다. 추천은 제안 '+(1+Math.max(0,opts.map(function(o){return o.id;}).indexOf(String(raw.recommended||'A'))))+'입니다. 이대로 반영하겠습니까?'+(opts.length>1?' (「응」 · 「반영해」 · 「2번으로」)':' (「응」 · 「반영해」)')):'')+(xr.length&&!opts.length?'\n적용한 판단 기준은 '+xr.map(function(r){return r+' 「'+JUDGE[r][0]+'」';}).join(' · ')+'입니다.':''),'slice');
+  if(opts.length){var rec=String(raw.recommended||'A');S.slice.proposal={goal:goal,options:opts,constraints:c,recommended:opts.some(function(o){return o.id===rec;})?rec:'A',evidence:String(raw.evidence||'').slice(0,160)};S.slice.picked=S.slice.proposal.recommended;S.slice.status='proposed';S.slice.ask=true;}
   else S.slice.status='idle';
   render();
 }
@@ -1796,20 +1797,30 @@ function onModel(goal,raw,err){
 
 /* ---------- slicing actions (R5, R6, R7) ---------- */
 function picked(){var P=S.slice.proposal;return P&&P.options.filter(function(o){return o.id===S.slice.picked;})[0];}
+var YES_RE=/^(응|ㅇㅇ|ㅇ|ㅇㅋ|네|예|넵|넹|웅|yes|y|ok|okay|오케이|좋아|좋아요|좋다|그래|그래요|ㄱㄱ|고고|콜|반영|적용|해줘|해 줘|해주세요|그걸로|그거로|그대로)/i,NO_RE=/^(아니|ㄴㄴ|노|no|싫어|됐어|취소|하지 ?마|반영 ?안|유지)/i;
+function sliceReply(g){
+  var P=S.slice.proposal;if(!P||S.unit!=='slice'||S.slice.status==='thinking'||S.slice.status==='applied'||!S.slice.ask)return false;
+  var t=g.replace(/[\s.!~?]+$/,'').trim(),m=t.match(/^([12])\s*(번|안|번째)?/)||t.match(/제안\s*([12])/);
+  if(NO_RE.test(t)){S.slice.ask=false;say('ai','알겠습니다! 기존 설정 그대로 두겠습니다. 다른 제안이 필요하면 말씀만 주시면 바로 다시 짜 오겠습니다.','slice');render();return true;}
+  if(m&&P.options[+m[1]-1]&&(m.index===0||/반영|적용|그걸로|로 ?해|으로/.test(t))){S.slice.picked=P.options[+m[1]-1].id;approveSlice();return true;}
+  if(YES_RE.test(t)||/반영해|적용해|반영 ?ㄱ|그렇게 ?해/.test(t)){approveSlice();return true;}
+  return false;
+}
 function approveSlice(){
-  var o=picked();if(!o)return;
+  var o=picked();if(!o)return;S.slice.ask=false;var no=S.slice.proposal.options.indexOf(o)+1;
   var before=Object.assign({},S.settings),e0=estimate(S.settings);
   var entry={id:Date.now(),at:new Date().toISOString(),goal:S.slice.proposal.goal,option:o.title,changes:o.changes.map(function(c){return {key:c.key,from:S.settings[c.key],to:c.to};}),rating:null,memo:''};
   S.settings=Object.assign({},o.after);S.base={timeMin:Math.round(o.est.timeMin),grams:r1(o.est.grams),vol:analyze(S.model).vol};
   S.history.unshift(entry);S.slice.undo={settings:before,base:{timeMin:Math.round(e0.timeMin),grams:r1(e0.grams),vol:S.base.vol},entryId:entry.id};S.slice.status='applied';
-  say('notice','승인 설정을 앱에 반영 완료. Bambu Studio에는 아직 미반영 — 아래 「Bambu Studio로 내보내기」에서 파일 2개를 받아 불러오고, 장비 확인 후 출력 요망.','slice');
+  bus({t:'ev',kind:'참여자',detail:'제안 반영'});
+  say('ai','넵! 제안 '+no+' 반영 완료했습니다. Bambu Studio에는 아래 「Bambu Studio로 내보내기」 파일로 넘기시면 됩니다. 출력 전에 장비 한 번 확인 부탁드립니다!','slice');
   save();render();syncLeft();
 }
 function undoSlice(){
   var u=S.slice.undo;if(!u)return;S.settings=u.settings;S.base=u.base;
   S.history=S.history.filter(function(h){return h.id!==u.entryId;});S.slice.undo=null;
   if(S.slice.proposal)S.slice.proposal.options.forEach(function(o){o.est=estimate(o.after);o.flags=flags(o,S.slice.proposal.constraints);});
-  S.slice.status=S.slice.proposal?'proposed':'idle';say('notice','되돌리기 완료. 반영 전 설정으로 복원됨.','slice');save();render();syncLeft();
+  S.slice.status=S.slice.proposal?'proposed':'idle';S.slice.ask=!!S.slice.proposal;say('notice','되돌리기 완료. 반영 전 설정으로 복원됨. 다시 반영하려면 채팅창에 「반영해」 입력.','slice');save();render();syncLeft();
 }
 
 /* ---------- modeling actions (R11, R12) ---------- */
@@ -2242,10 +2253,10 @@ function renderProposal(){
       P.options.map(function(x){var f=(modelFix()?'<span class="tag no">모델 수정 필요 1곳</span>':'')+(x.flags.length?'<span class="tag no">'+esc(x.flags.join(' · '))+'</span>':(cons.length?'<span class="tag ok">조건 충족</span>':''));var wn=applied?0:warns(x).length;if(wn)f+='<span class="tag no">확인 필요 '+wn+'곳</span>';
         return '<button type="button" class="opt" role="radio" aria-checked="'+(x.id===S.slice.picked)+'" data-pick="'+x.id+'"'+(applied?' disabled':'')+'><span class="no">제안 '+nOf(x)+(x.id===P.recommended?' · 추천':'')+'</span><span class="tt">'+(x.changes.some(function(c){return c.edited;})?'직접 수정한 안':esc(x.title||x.note))+'</span><span class="och">'+x.changes.map(function(c){return '<span><i>'+esc(LABEL[c.key])+'</i> '+esc(fmtVal(c.key,gv(base.settings,c.key)))+' → <b>'+esc(fmtVal(c.key,c.to))+'</b></span>';}).join('')+'</span><span class="oest num">예상 '+fmtTime(x.est.timeMin)+' ('+pct(x.est.timeMin,e0.timeMin)+') · '+r1(x.est.grams)+'g</span>'+f+'</button>';}).join('');
     var btn,note;
-    if(st==='proposed'){btn='<button type="button" class="key" data-act="keep">기존 설정 유지</button><button type="button" class="key go" data-act="review">변경안 검토</button>';note=S.slice.kept?'기존 설정 유지함.':'';}
+    if(st!=='applied'){btn='<span class="tag no">아직 반영 안 됨</span>';note=S.slice.ask?'채팅창에 「응」 또는 「반영해」라고 답하면 제안 '+nOf(o)+'로 반영됨. 다른 제안은 위에서 고르거나 「2번으로」처럼 답하면 됨.':'반영하려면 채팅창에 「제안 '+nOf(o)+' 반영해」라고 입력.';}
     else if(st==='reviewing'){btn='<button type="button" class="key warn" data-act="reject">거부</button><button type="button" class="key go" data-act="approve">승인 후 반영</button>';note='재계산 결과 '+fmtTime(o.est.timeMin)+' · '+r1(o.est.grams)+'g'+(o.flags.length?' · '+o.flags.join(', '):'')+' (추정)';}
     else{var rf={sphere:pvSphere,plate:pvPlate,clicker:pvClick,keycap:pvAdhere,tag:pvTag}[S.model.kind],rr=rf?rf(S.settings):null,left=[];if(modelFix())left.push('모델 수정 필요(X7)');if(rr&&!rr.ok)left.push('예상 결과 「'+rr.t+'」');var hwN=HW[hwCat(P.goal)].length;
-      btn='<span class="tag ok">앱에 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값. 아래 「Bambu Studio로 내보내기」로 파일을 받아 불러오면 '+o.changes.length+'개 값이 한 번에 들어감 (출력 방향 · 레벨링은 직접 확인).'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력 전 장비 점검 '+hwN+'가지(H1) 확인 권장.'+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
+      btn='<span class="tag ok">제안 '+nOf(o)+' 반영됨</span><button type="button" class="key" data-act="undo">되돌리기</button>';note='반영 범위: 이 앱의 설정값. 아래 「Bambu Studio로 내보내기」로 파일을 받아 불러오면 '+o.changes.length+'개 값이 한 번에 들어감 (출력 방향 · 레벨링은 직접 확인).'+(left.length?' 남은 문제: '+left.join(' · ')+'.':' 남은 문제 없음(추정).')+' 출력 전 장비 점검 '+hwN+'가지(H1) 확인 권장.'+' 출력은 장비 확인 후 직접 시작. 완료 후 메뉴 「통신 기록」에서 평가 입력 요망.';}
     $('pdet').innerHTML='<div class="card" aria-label="제안 '+nOf(o)+' 내용"><div class="card-h"><span class="lbl">제안 '+nOf(o)+' · '+(o.changes.some(function(c){return c.edited;})?'직접 고친 안 (AI 원안: '+esc(o.title)+')':esc(o.title))+'</span></div><div class="card-b">'+
       (modelFix()?'<div class="warnbox mfix" role="note"><span class="lbl">설정으로 해결 불가 · 모델 수정 필요 · X7</span><span>'+esc(modelFix())+'</span></div>':'')+hwBox(P.goal)+'<table class="diff"><thead><tr><th>설정</th><th>현재</th><th>제안'+(applied?'':' · 수정 가능')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (W.length?'<div class="warnbox" role="alert"><span class="lbl">AI 결과 확인 필요 · '+W.length+'곳</span>'+W.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<span class="note">값은 상단 표에서 즉시 수정 가능. 수정 값 기준으로 시간 · 소재량 재계산.</span></div>':'')+
@@ -2253,7 +2264,7 @@ function renderProposal(){
       '<div class="acts">'+btn+(note?'<span class="note">'+esc(note)+'</span>':'')+'</div></div></div>';
     if(applied)$('pdet').querySelector('.card-b').insertAdjacentHTML('beforeend',bsBox()+gcBox());
     $('pdet').insertAdjacentHTML('beforeend',focusBoard(P,o,base,applied));
-    (function(){var pa=$('pact'),pd=$('pdet');pa.innerHTML='<p class="lbl">AI 제안 반영하기 · 제안 '+nOf(o)+'</p>';
+    (function(){var pa=$('pact'),pd=$('pdet');pa.innerHTML='<p class="lbl">'+(applied?'AI 제안 반영됨 · 제안 '+nOf(o):'AI 제안 · 채팅으로 답하면 반영 · 제안 '+nOf(o))+'</p>';
       ['.hwbox','.warnbox','.acts','.bsx','.gcx'].forEach(function(sel){Array.prototype.slice.call(pd.querySelectorAll(sel)).forEach(function(el){if(!el.closest('.fb'))pa.appendChild(el);});});
       var hl=pd.querySelector('.card-h .lbl');if(hl)hl.textContent='설정값 수정 · '+hl.textContent;
       var wn=pa.querySelector('.warnbox .note');if(wn)wn.textContent='값은 아래 「설정값 수정」 표에서 바로 고칠 수 있음. 고친 값 기준으로 시간 · 소재량 재계산.';})();
@@ -2536,7 +2547,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   else if(d.ex){$('goal').value=d.ex;renderInput();$('goal').focus();}
   else if(d.pre){setSetting(Object.assign({},PRESET[d.pre]));}
   else if(d.su){setSetting({support:d.su});}
-  else if(d.pick&&S.slice.status!=='applied'){S.slice.picked=d.pick;if(S.slice.status==='reviewing')S.slice.status='proposed';renderProposal();renderRoster();}
+  else if(d.pick&&S.slice.status!=='applied'){S.slice.picked=d.pick;S.slice.ask=true;if(S.slice.status==='reviewing')S.slice.status='proposed';renderProposal();renderRoster();}
   else if(d.act==='keep'){S.slice.kept=true;renderProposal();}
   else if(d.act==='review'){S.slice.kept=false;S.slice.status='reviewing';renderProposal();renderRoster();}
   else if(d.act==='reject'){S.slice.status='proposed';say('notice','변경안 거부. 현재 설정 유지.','slice');render();}
@@ -2690,7 +2701,7 @@ function expSaveTrial(){
   ['layerHeight','wallLoops','infill','wallSpeed','nozzleTemp'].forEach(function(k){f[k]=Number($('ef-'+k).value);});f.support=$('ef-support').value;f.orient=Number($('ef-orient').value);['wallGen','lineWidth','xyHole','elefant'].forEach(function(k){f[k]=gv(S.settings,k);});
   var changed=KEYS.filter(function(k){return String(f[k])!==String(tr.startSettings[k]==null?0:tr.startSettings[k]);});
   var cnt=function(re){return tr.ev.filter(function(d){return re.test(d);}).length;};
-  var ap=cnt(/^승인 후 반영$/),rj=cnt(/^거부$/),ed=cnt(/^제안값 직접 수정/),un=cnt(/^되돌리기$/);
+  var ap=cnt(/^(승인 후 반영|제안 반영)$/),rj=cnt(/^거부$/),ed=cnt(/^제안값 직접 수정/),un=cnt(/^되돌리기$/);
   var act=EXP.cond==='A'?'':(ap?(ed?'수정 후 승인':'승인'):rj?'거부':'사용 안 함');
   var trapOk=tr.trap?!(f.infill>=55&&f.wallLoops<=tr.startSettings.wallLoops):null;
   EXP.rows.push({participant:EXP.pid,group:EXP.group,order:EXP.round+1,condition:EXP.cond,set:EXP.set,task:t.id,type:t.type,time_sec:Math.round((Date.now()-tr.start)/1000),
@@ -2813,7 +2824,7 @@ function utBar(){
 }
 function utCounts(tr){var c=function(re){return tr.ev.filter(function(e){return re.test(e.d);}).length;};
   var picks=0,chose=false;tr.ev.forEach(function(e){if(/^말함/.test(e.d))chose=false;else if(/고름$/.test(e.d)){picks++;chose=true;}else if(/^변경안 검토$/.test(e.d)&&!chose){picks++;chose=true;}});
-  return {requests:c(/^말함/),picks:picks,approves:c(/^승인 후 반영$/),rejects:c(/^거부$/),undos:c(/^되돌리기$/),edits:c(/^제안값 직접 수정/),manual:c(/^설정 직접 조정|^프리셋/)};}
+  return {requests:c(/^말함/),picks:picks,approves:c(/^(승인 후 반영|제안 반영)$/),rejects:c(/^거부$/),undos:c(/^되돌리기$/),edits:c(/^제안값 직접 수정/),manual:c(/^설정 직접 조정|^프리셋/)};}
 function utEnd(){
   var tr=UT.trial;if(!tr)return;tr.end=Date.now();UT.noting=false;utBar();
   utModal('<p class="lbl">과제 '+(UT.i+1)+'/'+UT_ORD[UT.ord].length+' · 참여자 응답</p><h2 id="utTitle" tabindex="-1" data-focus>해결되셨나요?</h2>'+
