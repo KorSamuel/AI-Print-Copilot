@@ -762,6 +762,29 @@ body.ut-on .console,body.exp-on .console,.console{height:auto;min-height:0;grid-
 .fr-bot .r-pact .bsx{margin-top:0}
 .fr-bot.off{min-height:640px}
 @media (max-width:760px){.fr-bot .vcol{grid-template-columns:1fr;grid-template-rows:300px 300px auto}.fr-bot .vcol>.r-view{grid-column:1;grid-row:2}.fr-bot .vcol>.r-info{grid-row:3}}
+/* v24: 문제 G-code 업로드 */
+.gu-start{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--go-line);background:var(--go-bg);padding:14px 16px;margin:10px 0}
+.gu-start>div{flex:1 1 260px;min-width:0}.gu-start b{display:block;font-size:15px;color:var(--player)}.gu-start span{font-size:12px;color:var(--data)}
+.gu-start .key{font-size:15px;height:auto;padding:.7em 1.5em}
+.mhd #guHd{margin-left:auto}.mhd #guHd:not([hidden])+.sub{margin-left:12px}
+body.ut-on #guHd,body.exp-on #guHd,body.ut-on .gu-start,body.exp-on .gu-start{display:none}
+.gu-box{width:min(860px,100%);max-width:860px}
+.gu-h,.gu-file{display:flex;align-items:center;gap:12px}.gu-h h2{margin:0}.gu-h .key,.gu-file .key{margin-left:auto;flex:none}
+.gu-file b{min-width:0;overflow-wrap:anywhere;color:var(--player);font-size:15px}
+.gu-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:24px;border:2px dashed var(--go-line);background:var(--well);text-align:center;cursor:pointer;color:var(--data);font-size:12px}
+.gu-drop b{font-size:17px;color:var(--player)}.gu-drop:hover,.gu-drop.over{border-color:var(--command);background:var(--go-bg)}.gu-drop.busy{cursor:progress}
+.gu-drop:focus-within{outline:2px solid var(--player);outline-offset:2px}
+.gu-err{margin:0;border:1px solid var(--err-text);background:var(--err-bg);color:var(--err-text);padding:10px 12px;font-size:13px}
+.gu-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.gu-view canvas{display:block;width:100%;height:290px;background:var(--well-deep);border:1px solid var(--line)}
+.gu-sl{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:12px;color:var(--data)}
+.gu-info .lbl{margin:0 0 6px}.gu-dl{margin:0 0 8px;font-size:13px}.gu-dl div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+.gu-dl dt{color:var(--muted);flex:none}.gu-dl dd{margin:0;color:var(--player);text-align:right}
+.gu-cats{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.gu-cats legend{padding:0;margin-bottom:8px}
+.gu-cats button{border:1px solid var(--steel-hi);background:var(--well);color:var(--data);font-size:13px;padding:9px 14px;cursor:pointer}
+.gu-cats button[aria-pressed="true"]{border-color:var(--command);background:var(--go-bg);color:var(--player);font-weight:700}
+#pgc{display:block;width:100%;height:100%;min-height:0}.gu-pv{flex:1;min-height:0;display:flex;flex-direction:column;height:calc(100% - 40px)}.gu-pv canvas{flex:1;min-height:0}.gu-pv p{margin:6px 10px}
+@media (max-width:760px){.gu-grid{grid-template-columns:1fr}.gu-view canvas{height:220px}}
 </style>
 
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -789,7 +812,7 @@ body.ut-on .console,body.exp-on .console,.console{height:auto;min-height:0;grid-
     <aside class="ad-slot" aria-label="광고 영역"><span class="ad-tag">AD</span><b>광고 영역</b><span>스폰서 배너 · 300 × 600</span><small>필라멘트 · 부품 · 출력 서비스 광고가 들어갈 자리</small></aside></div>
 
     <div class="gut gut-col" data-gut="port" role="separator" tabindex="0" aria-orientation="vertical" aria-label="부관 · 수신 메시지 너비 (끌거나 화살표 키로 조절, 두 번 누르면 처음 크기)"></div><section class="rg r-msg fr fr-msg" aria-labelledby="chTitle">
-      <div class="mhd"><span class="stripes" aria-hidden="true"></span><h2 id="chTitle">수신 메시지</h2><span class="sub" id="sayNote">승인 전 변경 사항 없음</span></div>
+      <div class="mhd"><span class="stripes" aria-hidden="true"></span><h2 id="chTitle">수신 메시지</h2><button type="button" class="key sm" id="guHd" data-guopen hidden>G-code 업로드</button><span class="sub" id="sayNote">승인 전 변경 사항 없음</span></div>
       <div class="scroll" id="chScroll">
         <div class="log" id="log" aria-live="polite"></div>
         <div id="proposal"></div>
@@ -912,6 +935,7 @@ body.ut-on .console,body.exp-on .console,.console{height:auto;min-height:0;grid-
 <aside id="woz" class="woz" hidden aria-label="진행자 화면"></aside>
 <div class="exp-modal" id="expModal" hidden></div>
 <div class="exp-modal" id="utModal" hidden></div>
+<div class="exp-modal" id="guModal" hidden></div>
 
 <script>
 (function(){
@@ -1130,12 +1154,12 @@ function exportRecords(){
   var url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);dataNote('기록 다운로드 완료.');
 }
 function jobBtns(){return SAMPLE.jobs.map(function(j){return '<button type="button" class="scn" data-job="'+j.id+'"><b>'+esc(j.name)+'</b><span>'+esc(j.who)+'</span><span class="num">'+dimText(j.model)+' · '+fmtTime(j.base.timeMin)+' · '+j.base.grams+'g</span></button>';}).join('');}
-function dimText(m){if(m.kind==='sphere')return 'Ø'+m.D+'mm';if(m.kind==='clicker'||m.kind==='keycap')return m.W+'×'+m.D+'×'+m.H+'mm';return m.W+'×'+m.H+'×'+m.T+'mm';}
+function dimText(m){if(m.kind==='sphere')return 'Ø'+m.D+'mm';if(m.kind==='clicker'||m.kind==='keycap'||m.kind==='gcode')return m.W+'×'+m.D+'×'+m.H+'mm';return m.W+'×'+m.H+'×'+m.T+'mm';}
 function dataNote(t){var el=document.getElementById('dataNote');if(el)el.textContent=t;}
 
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function fmtVal(k,v){if(v==null||v==='')return '—';if(k==='layerHeight')return Number(v).toFixed(2)+'mm';if(k==='wallSpeed')return Math.round(v)+'mm/s';if(k==='infill')return Math.round(v)+'%';if(k==='wallLoops')return Math.round(v)+'개';if(k==='support')return SUP[v]||v;if(k==='nozzleTemp')return Math.round(v)+'°C';if(k==='orient')return Number(v)>=45?'세워서 90°':'눕혀서 0°';if(k==='wallGen')return WGEN[v]||v;if(k==='lineWidth'||k==='elefant')return Number(v).toFixed(2)+'mm';if(k==='xyHole')return (v>0?'+':'')+Number(v).toFixed(2)+'mm';if(k==='brim')return Number(v)>0?Math.round(v)+'mm (바깥쪽)':'없음';if(k==='firstSpeed')return Math.round(v)+'mm/s';if(k==='bedTemp')return Math.round(v)+'°C';if(k==='bedLevel')return LEVEL[v]||v;return String(v);}
+function fmtVal(k,v){if(v==null||v==='')return '—';if(k==='layerHeight')return Number(v).toFixed(2)+'mm';if(k==='wallSpeed')return Math.round(v)+'mm/s';if(k==='infill')return Math.round(v)+'%';if(k==='wallLoops')return Math.round(v)+'개';if(k==='support')return SUP[v]||v;if(k==='nozzleTemp')return Math.round(v)+'°C';if(k==='orient'&&S.model.kind==='gcode'&&Number(v)<45)return '파일과 동일';if(k==='orient')return Number(v)>=45?'세워서 90°':'눕혀서 0°';if(k==='wallGen')return WGEN[v]||v;if(k==='lineWidth'||k==='elefant')return Number(v).toFixed(2)+'mm';if(k==='xyHole')return (v>0?'+':'')+Number(v).toFixed(2)+'mm';if(k==='brim')return Number(v)>0?Math.round(v)+'mm (바깥쪽)':'없음';if(k==='firstSpeed')return Math.round(v)+'mm/s';if(k==='bedTemp')return Math.round(v)+'°C';if(k==='bedLevel')return LEVEL[v]||v;return String(v);}
 function fmtTime(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?h+'h'+(r<10?'0':'')+r+'m':r+'m';}
 function pct(a,b){var p=Math.round((a/b-1)*100);return (p>0?'+':'')+p+'%';}
 function r1(x){return Math.round(x*10)/10;}
@@ -1322,7 +1346,8 @@ function ruleSlice(goal,sub){
   var m=goal.match(/(\d+)\s*%/),c={maxTimePct:/시간/.test(goal)&&m?Number(m[1]):null,maxMaterialPct:/소재|필라멘트/.test(goal)&&m?Number(m[1]):null};
   function lh(d){return Math.max(L.layerHeight[0],Math.min(L.layerHeight[1],Math.round((s.layerHeight+d)*100)/100));}
   function sp(f){return Math.max(20,Math.round(s.wallSpeed*f/5)*5);}
-  function R(list,rule,key,to,reason){if(to===gv(s,key))return;used[rule]=1;list.push({key:key,to:to,reason:reason,rule:rule});}
+  function R(list,rule,key,to,reason){if(to===gv(s,key))return;used[rule]=1;list.push({key:key,to:to,reason:gt(reason),rule:rule});}
+  function gt(x){return kind!=='gcode'?x:x.replace(/바닥 접촉이 약 .*? mm²로 작아 출력 중 떨어짐\./,'바닥 접착이 부족해 출력 중 떨어짐.').replace(' 스템 십자 구멍 안쪽엔 브림 없음.','').replace(/십자 소켓|소켓/g,'구멍').replace(/스위치 스템/g,'끼울 부품');}
   function stop(rule,reply){return {reply:reply,constraints:c,options:[],rules:[rule]};}
   var noteA='',noteB='',titleA='',titleB='',extra='';
   if(!sub){var cmds=parseCmd(goal);if(cmds.length){
@@ -1452,7 +1477,7 @@ function ruleSlice(goal,sub){
   if(smooth&&fast){used.X5=1;note+=' 속도와 표면 품질 요구가 상충하여 선택된 1순위('+S.prio+') 기준을 적용했습니다.';}
   if(S.profile.material!=='PLA'||S.profile.printer!=='Bambu Lab A1'){used.X6=1;note+=' 실험 범위(A1 · PLA) 밖 조건이라 검증되지 않은 결과입니다.';}
   return {reply:'판단 기준에 따라 '+(B.length?'두 안':'한 안')+'을 작성했습니다.'+note+extra+' 근거를 확인하신 뒤 선택하시기 바랍니다.',constraints:c,recommended:'A',evidence:'판단 기준 '+Object.keys(used).join(' · ')+' 적용',
-    options:[{title:titleA||('1순위 '+S.prio),note:noteA||'요청을 가장 많이 반영',changes:A},{title:titleB||'차선책',note:noteB||'변경을 줄인 안',changes:B}]};
+    options:[{title:titleA||('1순위 '+S.prio),note:gt(noteA)||'요청을 가장 많이 반영',changes:A},{title:titleB||'차선책',note:gt(noteB)||'변경을 줄인 안',changes:B}]};
 }
 function num(re,s){var m=s.match(re);return m?Number(m[m.length-1]):null;}
 function ruleModel(goal){
@@ -1723,6 +1748,7 @@ function voice(t,kind,goal){t=String(t);var pick=function(a){return a[Math.floor
     fail:['이런, 죄송합니다, 사령관님. ','아… 통신이 좋지 않습니다. ']};
   var R=[[/떨어|들떠|들뜬|밀렸|밀려|안 붙|붙지|스파게티/,['아이고, 바닥이 떨어졌습니다. ','저런, 출력 중에 밀렸습니다. ']],[/부러|파손|쪼개|갈라/,['아이고, 고리가 나갔습니다. ','저런, 고리가 부러졌습니다. ']],[/뭉개|안 읽|선명/,['어디 보자… 글자가 뭉개졌습니다. ','아, 아래 줄이 안 읽힙니다. ']],[/계단|매끈|층 흔적|표면/,['음, 층 계단이 꽤 보입니다. ','곡면이라 계단이 도드라집니다. ']],[/껴|끼|뻑뻑|빡빡|안 올라|안 눌/,['아, 꽉 끼었습니다. ','저런, 걸려서 안 올라옵니다. ']]];
   var re='';if(kind==='ok'||kind==='cmd'){for(var i=0;i<R.length;i++)if(R[i][0].test(goal||'')){re=pick(R[i][1]);break;}}
+  if(S.model.kind==='gcode'&&re)re=({strong:'저런, 출력물이 부러졌습니다. ',detail:'어디 보자… 가는 부분이 뭉개졌습니다. ',smooth:'음, 층 자국이 꽤 보입니다. ',adhere:'저런, 출력 중에 떨어졌습니다. ',fit:'아, 꽉 끼었습니다. '})[S.jobCat]||'';
   t=pick(O[kind]||O.ok)+re+t;
   t=t.replace(' 단, ',' 아, 그런데 한 가지 걸리는 게 있습니다. ');
   t=t.replace(/근거를 확인하신 뒤 선택하시기 바랍니다\./,'근거 한번 보시고 골라 주시기 바랍니다.').replace(/확인 후 선택하시기 바랍니다\./,'확인하시고 골라 주시기 바랍니다!');
@@ -1851,6 +1877,7 @@ function setSetting(patch){
 }
 function syncLeft(){
   var s=S.settings,L=limits();
+  ['printer','nozzle','material'].forEach(function(k){var el=$('p-'+k),v=String(S.profile[k]);if(!Array.prototype.some.call(el.options,function(o){return o.value===v;}))el.add(new Option(v,v));});
   $('p-printer').value=S.profile.printer;$('p-nozzle').value=S.profile.nozzle;$('p-material').value=S.profile.material;
   $('filName').textContent=S.profile.material+' Basic · AMS 자동 인식';
   $('job').textContent='작업: '+(S.jobName||'키링');
@@ -1909,11 +1936,11 @@ function renderRoster(){
 /* ---------- channel ---------- */
 function renderLog(){
   var h=S.msgs.map(function(m){var w=m.role==='player'?'작업자':m.role==='ai'?'부관':m.role==='tip'?'고수 팁':'공지';return '<div class="m m-'+m.role+(m.role==='ai'&&!m.typed?' typing':'')+'"><span class="w">'+w+'</span><span class="t">'+esc(m.text)+'</span></div>';}).join('');
-  if(!S.msgs.length)h='<div class="empty"><b>수신 명령 없음</b><p>대상 유닛 선택 후 원하는 결과 입력 요망. 슬라이싱 유닛은 설정 변경안 2개와 근거, 모델링 유닛은 CAD 명령 목록 제시. 승인 전 변경 사항 없음.</p><div class="acts"><button type="button" class="key sm go" data-ex="'+esc(EX[S.unit][0])+'">예시 목표로 시작하기</button></div>'+(S.unit==='slice'?'<p class="note">샘플 시나리오 시작 시 모델, 설정, 예상값, 이전 기록 일괄 입력.</p><div class="scns">'+jobBtns()+'</div>':'')+'</div>';
+  if(!S.msgs.length)h='<div class="empty"><b>수신 명령 없음</b><p>대상 유닛 선택 후 원하는 결과 입력 요망. 슬라이싱 유닛은 설정 변경안 2개와 근거, 모델링 유닛은 CAD 명령 목록 제시. 승인 전 변경 사항 없음.</p>'+(S.unit==='slice'?'<div class="gu-start"><div><b>문제가 된 G-code가 있다면</b><span>파일의 설정값을 읽어 바로 원인 분석 시작</span></div><button type="button" class="key go" data-guopen>파일 업로드</button></div>':'')+'<div class="acts"><button type="button" class="key sm go" data-ex="'+esc(EX[S.unit][0])+'">예시 목표로 시작하기</button></div>'+(S.unit==='slice'?'<p class="note">샘플 시나리오 시작 시 모델, 설정, 예상값, 이전 기록 일괄 입력.</p><div class="scns">'+jobBtns()+'</div>':'')+'</div>';
   if(S.think)h+='<div id="thinkBox" aria-live="polite"></div>';
   if(S.err){var E=ERR[S.err.code]||ERR.network,refused=S.err.code==='refused';
     h+='<div class="errcard" role="alert"><b>'+(S.err.unit==='slice'?'변경안을':'명령 목록을')+' 생성 실패</b><p>'+E[0]+' '+E[1]+'</p><div class="acts">'+(refused?'<button type="button" class="key sm" data-act="rephrase">고쳐서 다시 말하기</button>':'<button type="button" class="key sm go" data-act="retry">다시 시도</button>')+'<span class="note">"'+esc(S.err.goal.slice(0,40))+'"</span></div></div>';}
-  $('log').innerHTML=h;updateThink();setTimeout(typeNext,0);
+  $('log').innerHTML=h;$('guHd').hidden=!S.msgs.length;updateThink();setTimeout(typeNext,0);
 }
 var HW={
   adhere:[['베드 레벨링 · 노즐 높이 캘리브레이션','출력 중 떨어졌다면 장비 메뉴에서 캘리브레이션을 다시 실행. 첫 레이어 선이 둥글게 떠 있으면 노즐이 너무 높음.'],['빌드 플레이트 세척','손 기름 · 먼지가 묻으면 작은 바닥은 붙지 않음. 주방세제와 물로 씻고 완전히 말림.'],['플레이트 종류 · 풀','슬라이서의 플레이트 종류가 실제 장착 플레이트와 같은지 확인. 쿨 플레이트면 풀(글루 스틱)을 얇게 바름.']],
@@ -1936,7 +1963,7 @@ function modelFix(){var m=S.model;if(!m||m.kind!=='plate'||!m.rows)return '';var
 
 /* ---------- 문제 맞춤 설정판: 문제 해결에 쓰이는 설정만 위로 크게, 나머지는 아래로 ---------- */
 var FB_REL={
- strong:{orient:'층 방향이 힘 방향과 같으면 층 사이가 갈라짐',wallLoops:'고리 둘레를 벽으로 채워 단면 강화',infill:'내부 채움 · 벽 다음 순서',nozzleTemp:'온도가 높을수록 층끼리 잘 붙음',wallSpeed:'천천히 쌓으면 층 결합이 좋아짐'},
+ strong:{orient:'층 방향이 힘 방향과 같으면 층 사이가 갈라짐',wallLoops:'얇은 부분을 벽으로 채워 단면 강화',infill:'내부 채움 · 벽 다음 순서',nozzleTemp:'온도가 높을수록 층끼리 잘 붙음',wallSpeed:'천천히 쌓으면 층 결합이 좋아짐'},
  detail:{layerHeight:'층이 얇을수록 글자 윤곽 선명',lineWidth:'선 폭이 좁을수록 가는 획 표현',wallGen:'아라크네 · 가는 획을 폭을 바꿔 가며 출력',wallSpeed:'외벽을 천천히 · 작은 윤곽 정확',xyHole:'작은 구멍 · 틈 치수 보정'},
  smooth:{layerHeight:'층이 얇을수록 계단이 작아짐',wallSpeed:'외벽을 천천히 · 표면 결 균일',support:'아래를 향한 곡면 받침',orient:'계단이 드러나는 방향 결정'},
  adhere:{brim:'바닥 테두리로 붙는 면적 확대',firstSpeed:'첫 층을 천천히 눌러 붙임',bedTemp:'베드가 따뜻할수록 잘 붙음',bedLevel:'출력 전 레벨링 · 첫 층 높이 균일',elefant:'첫 층 퍼짐 보정'},
@@ -2011,7 +2038,7 @@ function bsFilament(st,name){var s=fillDef(copy(st)),b=String(s.bedTemp),n=Strin
   return {type:'filament',name:name,inherits:'Bambu PLA Basic @BBL A1',from:'User',filament_settings_id:[name],version:BS_VER,
     nozzle_temperature:[n],nozzle_temperature_initial_layer:[n],textured_plate_temp_initial_layer:[b],hot_plate_temp_initial_layer:[b]};}
 function bsDownload(obj,file){var blob=new Blob([JSON.stringify(obj,null,4)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
-function bsManual(st){var s=fillDef(copy(st)),m=[];m.push('출력 방향: '+fmtVal('orient',s.orient)+(s.orient==90?' — 모델을 세워서 배치':' — 모델을 눕혀서 배치'));m.push('출력 전 베드 레벨링: '+fmtVal('bedLevel',s.bedLevel)+' — 출력 창의 「베드 레벨링」 체크');return m;}
+function bsManual(st){var s=fillDef(copy(st)),m=[];if(S.model.kind==='gcode')m.push('출력 방향: 업로드한 파일과 같은 방향으로 원본 모델 배치');else m.push('출력 방향: '+fmtVal('orient',s.orient)+(s.orient==90?' — 모델을 세워서 배치':' — 모델을 눕혀서 배치'));m.push('출력 전 베드 레벨링: '+fmtVal('bedLevel',s.bedLevel)+' — 출력 창의 「베드 레벨링」 체크');return m;}
 function bsBox(){
   if(!bsSupported())return '<div class="bsx"><span class="lbl">Bambu Studio로 내보내기</span><p class="note">현재 지원 조합: Bambu Lab A1 · 노즐 0.4mm · PLA. 다른 조합은 위 값을 직접 입력.</p></div>';
   var last=S.bsLast;
@@ -2106,7 +2133,7 @@ function sliceGcode(m,st){
   out.splice(3,0,'; layers: '+zs.length+' · 예상 시간 '+fmtTime(Math.round(t/60*1.15))+' · 필라멘트 '+(E/1000).toFixed(2)+'m ('+grams.toFixed(1)+'g)');
   return {text:out.join('\n')+'\n',layers:zs.length,min:Math.round(t/60*1.15),grams:grams,meters:E/1000,name:name};
 }
-function gcBox(){var g=S.gcLast;return '<div class="gcx"><div class="bsx-h"><span class="lbl">G-code 내려받기 · 브라우저 슬라이서</span><span class="note">시연 · 발표용</span></div>'+
+function gcBox(){var g=S.gcLast;if(S.model.kind==='gcode')return '<div class="gcx"><span class="lbl">새 G-code 만들기</span><p class="note">G-code에는 원본 모델이 없어 업로드 파일을 여기서 다시 슬라이스할 수 없음. '+(bsSupported()?'위 설정 파일을 Bambu Studio로 불러온 뒤':'위 변경값을 사용하는 슬라이서에 직접 입력한 뒤')+' 원본 모델을 다시 슬라이스.</p></div>';return '<div class="gcx"><div class="bsx-h"><span class="lbl">G-code 내려받기 · 브라우저 슬라이서</span><span class="note">시연 · 발표용</span></div>'+
   '<button type="button" class="key go" data-act="gcode">결과물 G-code 받기 (.gcode)</button>'+
   (g?'<p class="gcx-st num">'+esc(g.file)+' · 레이어 '+g.layers+' · 단순 계산 시간 '+fmtTime(g.min)+' · 필라멘트 '+g.meters.toFixed(2)+'m ('+g.grams.toFixed(1)+'g)</p>':'')+
   '<p class="note">이 브라우저 안의 간이 슬라이서로 만든 파일이라 Bambu Studio 결과와 다름(서포트 미생성, 시작 코드 일반형). 실제 출력은 위 「Bambu Studio로 내보내기」로 슬라이스한 파일 사용.</p></div>';}
@@ -2118,6 +2145,176 @@ function gcExport(){
   S.gcLast={file:file,layers:r.layers,min:r.min,grams:r.grams,meters:r.meters};
   bus({t:'ev',kind:'참여자',detail:'G-code 내려받기: '+file});say('notice','G-code 내려받음 · '+file+' · 레이어 '+r.layers+' · 필라멘트 '+r.grams.toFixed(1)+'g. 브라우저 시연용 슬라이서 결과라 실제 출력은 Bambu Studio로 슬라이스한 파일 사용 요망.','slice');render();
 }
+/* ---------- 문제 G-code 업로드 ----------
+   .gcode / .gco / .g / .gcode.3mf 를 브라우저 안에서만 읽는다(서버 전송 없음).
+   슬라이서가 주석으로 남긴 설정값 + 실제 압출 경로(레이어 미리보기)를 뽑아 현재 작업으로 불러온다. */
+var GU={data:null,layer:0,cat:'',busy:false,err:'',token:0,back:null};
+var GU_MAX=120*1048576;
+var GU_CATS=[['strong','부러짐 · 갈라짐','출력물이 층을 따라 갈라지며 부러졌어. 더 튼튼하게 해 줘.'],['detail','글자 · 디테일 뭉개짐','작은 글자와 가는 획이 뭉개졌어. 선명하게 해 줘.'],['smooth','층 자국 · 거친 표면','표면에 적층 흔적이 심해. 매끈하게 해 줘.'],['adhere','베드에서 떨어짐','출력 중에 베드에서 떨어졌어. 끝까지 붙어 있게 해 줘.'],['fit','끼워맞춤 불량','끼우는 부분이 빡빡해서 안 들어가. 부드럽게 맞게 해 줘.']];
+function guMin(t){t=String(t||'');var m=0,ok=false;t.replace(/(\d+(?:\.\d+)?)\s*([dhms])/g,function(_,n,u){ok=true;m+=n*({d:1440,h:60,m:1,s:1/60})[u];});return ok?m:null;}
+function guUnzip(buf){ /* .gcode.3mf = zip. 중앙 목록에서 Metadata/plate_N.gcode 를 찾아 푼다 */
+  var v=new DataView(buf),u=new Uint8Array(buf),e=-1;
+  for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)return Promise.reject(new Error('손상된 3MF 파일로 압축 해제 불가.'));
+  var n=v.getUint16(e+10,true),p=v.getUint32(e+16,true),hit=[];
+  for(var k=0;k<n&&p+46<=buf.byteLength&&v.getUint32(p,true)===0x02014b50;k++){
+    var nl=v.getUint16(p+28,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+    if(/\.gcode$/i.test(name))hit.push({name:name,m:v.getUint16(p+10,true),c:v.getUint32(p+20,true),size:v.getUint32(p+24,true),o:v.getUint32(p+42,true)});
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);}
+  if(!hit.length)return Promise.reject(new Error('슬라이스 결과가 없는 3MF 파일. Bambu Studio에서 슬라이스 후 「플레이트 슬라이스 파일 내보내기」로 저장한 파일 필요.'));
+  hit.sort(function(a,b){return a.name<b.name?-1:1;});var h=hit[0];
+  if(h.size>GU_MAX)return Promise.reject(new Error('압축을 푼 G-code 용량 초과(120MB 이하).'));
+  if(h.o+30>buf.byteLength)return Promise.reject(new Error('손상된 3MF 파일로 압축 해제 불가.'));
+  var s=h.o+30+v.getUint16(h.o+26,true)+v.getUint16(h.o+28,true),raw=u.subarray(s,s+h.c);
+  if(h.m===0)return Promise.resolve({text:new TextDecoder().decode(raw),plates:hit.length});
+  if(h.m!==8||typeof DecompressionStream==='undefined')return Promise.reject(new Error('현재 브라우저에서 3MF 해제 불가. .gcode 파일로 업로드 요망.'));
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){return {text:t,plates:hit.length};},function(){throw new Error('손상된 3MF 파일로 압축 해제 불가.');});
+}
+function guSettings(kv){ /* Bambu · Orca · Prusa · Cura 주석 → 앱 설정 키 */
+  var s={},g=function(){for(var i=0;i<arguments.length;i++){var x=kv[arguments[i]];if(x!=null&&x!=='')return String(x).split(/[,;]/)[0].replace(/^"|"$/g,'').trim();}return null;};
+  var num=function(k,x,lo,hi){if(x==null||/%$/.test(x)&&k!=='infill')return;var n=parseFloat(x);if(isFinite(n)&&n>=lo&&n<=hi)s[k]=n;};
+  num('layerHeight',g('layer_height','layer height'),0.02,2);num('wallSpeed',g('outer_wall_speed','external_perimeter_speed'),1,1000);
+  num('infill',g('sparse_infill_density','fill_density'),0,100);num('wallLoops',g('wall_loops','perimeters'),0,50);
+  num('nozzleTemp',g('nozzle_temperature','temperature'),100,400);num('lineWidth',g('outer_wall_line_width','external_perimeter_extrusion_width'),0.05,3);
+  num('xyHole',g('xy_hole_compensation'),-2,2);num('elefant',g('elefant_foot_compensation'),0,2);num('firstSpeed',g('initial_layer_speed','first_layer_speed'),1,1000);
+  var su=g('enable_support','support_material'),st=g('support_type','support_material_style');if(su!=null)s.support=su==='1'?(/tree|organic/.test(st||'')?'tree':'normal'):'none';
+  var wg=g('wall_generator','perimeter_generator');if(wg)s.wallGen=wg==='arachne'?'arachne':'classic';
+  var plate={'cool plate':'cool_plate_temp_initial_layer','engineering plate':'eng_plate_temp_initial_layer','high temp plate':'hot_plate_temp_initial_layer','textured pei plate':'textured_plate_temp_initial_layer'}[String(g('curr_bed_type')||'').toLowerCase()];
+  num('bedTemp',(plate&&g(plate))||g('first_layer_bed_temperature'),0,200);
+  var bt=g('brim_type'),bw=parseFloat(g('brim_width'));if(bt==='no_brim'||bw===0)s.brim=0;else if(isFinite(bw)&&(!bt||bt==='outer_only'||bt==='outer_and_inner'))s.brim=bw;
+  /* 이 앱에서 만든 G-code */
+  String(kv.settings||'').split(/\s+/).forEach(function(x){var a=x.split('='),k=a[0];if(a.length!==2||KEYS.indexOf(k)<0)return;if(TXT[k]){if(TXT[k][a[1]])s[k]=a[1];}else if(a[1]!==''&&isFinite(a[1]))s[k]=Number(a[1]);});
+  return s;
+}
+function guParse(text,file,plates){
+  if(/^GCDE/.test(text))throw new Error('이진 G-code(.bgcode) 미지원. 슬라이서에서 일반 .gcode로 내보낸 파일 필요.');
+  var marked=/^;\s*(CHANGE_LAYER|LAYER_CHANGE|LAYER:\s*-?\d+)/m.test(text),kv={},L=[],cur=null,feat='',feats={};
+  var x=0,y=0,z=0,e=0,f=1500,absXY=true,absE=true,sec=0,eSum=0,bb=[1e9,1e9,-1e9,-1e9],all=[1e9,1e9,-1e9,-1e9],zTop=0,pos=0,N=text.length,inThumb=false,bedM=null,nozM=null,moves=0;
+  var skip=/brim|skirt|support|custom|prime|wipe|flush|tower/i;
+  function layer(){cur={z:null,s:[]};L.push(cur);}
+  function grow(b,px,py){if(px<b[0])b[0]=px;if(py<b[1])b[1]=py;if(px>b[2])b[2]=px;if(py>b[3])b[3]=py;}
+  function seg(x0,y0,x1,y1){
+    if(!marked&&(!cur||z>cur.z+0.001))layer();
+    if(!cur)return;if(cur.z==null)cur.z=z;
+    cur.s.push(x0,y0,x1,y1,/outer|external/i.test(feat)?1:skip.test(feat)?3:/infill|solid|fill|bridge|surface|skin/i.test(feat)?2:feat?0:1);moves++;
+    grow(all,x0,y0);grow(all,x1,y1);if(!skip.test(feat)){grow(bb,x0,y0);grow(bb,x1,y1);if(z>zTop)zTop=z;}
+  }
+  while(pos<N){
+    var nl=text.indexOf('\n',pos);if(nl<0)nl=N;var ln=text.slice(pos,nl).trim();pos=nl+1;if(!ln)continue;
+    if(ln.charCodeAt(0)===59){
+      if(/^;\s*thumbnail\S*\s+begin/i.test(ln)){inThumb=true;continue;}if(inThumb){if(/thumbnail\S*\s+end/i.test(ln))inThumb=false;continue;}
+      if(marked&&/^;\s*(CHANGE_LAYER|LAYER_CHANGE|LAYER:\s*-?\d+)/.test(ln)){layer();continue;}
+      var ft=ln.match(/^;\s*(?:FEATURE|TYPE)\s*:\s*(.+)$/);if(ft){feat=ft[1].trim();feats[feat]=1;continue;}
+      var parts=/time/i.test(ln)?ln.slice(1).split(';'):[ln.slice(1)];
+      parts.forEach(function(q){var m=q.match(/^\s*([A-Za-z][\w \-()\[\]]*?)\s*[=:]\s*(.+)$/);if(m){var k=m[1].trim().toLowerCase();if(kv[k]==null)kv[k]=m[2].trim().slice(0,600);}});
+      continue;}
+    var c=ln.indexOf(';');if(c>=0)ln=ln.slice(0,c);
+    var hd=ln.match(/^([GM])0*(\d+)(?=\D|$)/i);if(!hd)continue;var G=hd[1].toUpperCase()+hd[2];
+    var P=function(ch){var m=ln.slice(hd[0].length).match(new RegExp(ch+'\\s*(-?\\d*\\.?\\d+)','i'));return m?parseFloat(m[1]):null;};
+    if(G==='G1'||G==='G0'||G==='G2'||G==='G3'){
+      var X=null,Y=null,Z=null,EE=null,I=0,J=0,re=/([XYZEFIJ])\s*(-?\d*\.?\d+)/gi,m;re.lastIndex=hd[0].length;
+      while((m=re.exec(ln))){var val=parseFloat(m[2]);switch(m[1].toUpperCase()){case 'X':X=val;break;case 'Y':Y=val;break;case 'Z':Z=val;break;case 'E':EE=val;break;case 'F':f=val;break;case 'I':I=val;break;case 'J':J=val;}}
+      var nx=X==null?x:absXY?X:x+X,ny=Y==null?y:absXY?Y:y+Y,nz=Z==null?z:absXY?Z:z+Z,de=EE==null?0:absE?EE-e:EE;if(EE!=null)e=absE?EE:e+EE;
+      z=nz;eSum+=de;var arc=G==='G2'||G==='G3',len=Math.hypot(nx-x,ny-y);
+      if(arc&&(I||J)){var cx=x+I,cy=y+J,r=Math.hypot(I,J),a0=Math.atan2(y-cy,x-cx),a1=Math.atan2(ny-cy,nx-cx),d=a1-a0;if(G==='G2'){if(d>=-1e-9)d-=Math.PI*2;}else if(d<=1e-9)d+=Math.PI*2;
+        len=Math.abs(d)*r;if(de>0){var n=Math.max(2,Math.min(48,Math.ceil(len/0.8))),px=x,py=y;for(var q=1;q<=n;q++){var a=a0+d*q/n,qx=q===n?nx:cx+r*Math.cos(a),qy=q===n?ny:cy+r*Math.sin(a);seg(px,py,qx,qy);px=qx;py=qy;}}}
+      else if(de>0&&len>0.001)seg(x,y,nx,ny);
+      if(f>0)sec+=(len||Math.abs(de))/f*60;x=nx;y=ny;
+    }
+    else if(G==='G90'){absXY=true;absE=true;}else if(G==='G91'){absXY=false;absE=false;}else if(G==='M82')absE=true;else if(G==='M83')absE=false;
+    else if(G==='G92'){var ev=P('E');if(ev!=null)e=ev;}
+    else if((G==='M190'||G==='M140')&&bedM==null){var b=P('S');if(b>0)bedM=b;}
+    else if(G==='M109'){var h=P('S');if(h>=150&&nozM==null)nozM=h;}
+  }
+  L=L.filter(function(l){return l.s.length;});
+  if(!moves||!L.length)throw new Error('출력 경로 없음. 슬라이스를 마친 G-code 파일인지 확인 요망.');
+  if(bb[0]>bb[2])bb=all.slice();
+  var s=guSettings(kv);
+  if(s.nozzleTemp==null&&nozM)s.nozzleTemp=nozM;if(s.bedTemp==null&&bedM)s.bedTemp=bedM;
+  if(s.layerHeight==null&&L.length>2){var ds=[];for(var i=1;i<L.length;i++){var dz=Math.round((L[i].z-L[i-1].z)*100)/100;if(dz>0)ds.push(dz);}ds.sort(function(a,b){return a-b;});if(ds.length)s.layerHeight=ds[ds.length>>1];}
+  var hasBrim=Object.keys(feats).some(function(k){return /brim/i.test(k);});if(s.brim==null&&Object.keys(feats).length&&!hasBrim)s.brim=0;
+  var pm=String(kv.printer_model||'').replace(/"/g,'').trim();if(!pm&&/bambu lab [\w ]+/i.test(kv.printer||''))pm=String(kv.printer).match(/bambu lab [a-z0-9]+(?: mini)?/i)[0];
+  if(/x1 ?c(arbon)?$/i.test(pm))pm='Bambu Lab X1C';
+  var first=function(v){return v?String(v).split(/[,;]/)[0].replace(/"/g,'').trim():'';};
+  var nd=first(kv.nozzle_diameter)||'',mt=first(kv.filament_type);
+  var t=guMin(kv['total estimated time'])||guMin(kv['estimated printing time (normal mode)'])||guMin(kv['model printing time'])||(+kv.time>0?+kv.time/60:null)||guMin((String(kv.layers||'').match(/예상 시간 ([^·]+)/)||[])[1]);
+  var gr=parseFloat(first(kv['total filament weight [g]']||kv['filament used [g]']||kv['total filament used [g]']))||null;if(!gr){var og=String(kv.layers||'').match(/\(([\d.]+)g\)/);if(og)gr=+og[1];}
+  var r=function(n){return Math.round(n*10)/10;};
+  return {file:file,plates:plates||1,settings:s,layers:L,all:all,W:r(bb[2]-bb[0]),D:r(bb[3]-bb[1]),H:Math.round(zTop*100)/100,printer:pm,nozzle:nd?String(parseFloat(nd)):'',material:mt,
+    timeMin:t||Math.max(1,sec/60*1.15),timeGuess:!t,grams:gr||Math.max(0.1,eSum*Math.PI*0.875*0.875*1.24/1000),gramsGuess:!gr,support:Object.keys(feats).some(function(k){return /support/i.test(k);})};
+}
+function guDraw(cv2,li){ /* 레이어 하나를 위에서 본 그림 */
+  var d=GU.data,r=cv2.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!d||!r.width)return;
+  cv2.width=r.width*dpr;cv2.height=r.height*dpr;var g=cv2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);guPaint(g,r.width,r.height,li);}
+function guPaint(g,w,h,li){
+  var d=GU.data,l=d.layers[Math.max(0,Math.min(d.layers.length-1,li))],a=d.all,pad=18,sc=Math.min((w-pad*2)/Math.max(1,a[2]-a[0]),(h-pad*2)/Math.max(1,a[3]-a[1])),ox=(w-(a[2]-a[0])*sc)/2,oy=(h-(a[3]-a[1])*sc)/2;
+  var lw=Math.max(0.8,Math.min(3,(gv(d.settings,'lineWidth')||0.42)*sc*0.8));g.lineCap='round';
+  [[2,'rgba(140,147,174,.45)'],[3,'rgba(255,214,0,.75)'],[0,'rgba(165,173,206,.8)'],[1,'#68BC37']].forEach(function(c){g.beginPath();for(var i=0;i<l.s.length;i+=5){if(l.s[i+4]!==c[0])continue;g.moveTo(ox+(l.s[i]-a[0])*sc,h-oy-(l.s[i+1]-a[1])*sc);g.lineTo(ox+(l.s[i+2]-a[0])*sc,h-oy-(l.s[i+3]-a[1])*sc);}g.strokeStyle=c[1];g.lineWidth=lw;g.stroke();});}
+function guOpen(){if(UT.run||EXP.run)return;GU.back=document.activeElement;GU.data=null;GU.err='';GU.cat='';GU.busy=false;GU.token++;$('guModal').hidden=false;guRender();}
+function guClose(){GU.token++;GU.busy=false;$('guModal').hidden=true;if(S.model.kind!=='gcode'||!GU.live)GU.data=null;else GU.data=GU.live;if(GU.back&&GU.back.isConnected)GU.back.focus();}
+function guRender(){
+  var d=GU.data,h='<div class="gu-h"><h2 id="guTitle">문제 G-code 업로드</h2><button type="button" class="key sm ghost" data-gu="close">닫기</button></div>';
+  if(!d){
+    h+='<p class="note">출력에 실패했거나 결과가 마음에 들지 않은 파일을 올리면, 파일 안의 설정값을 읽어 부관이 원인과 변경안을 제시.</p>'+
+      '<label class="gu-drop'+(GU.busy?' busy':'')+'" id="guDrop"><input type="file" id="guFile" class="sr" accept=".gcode,.gco,.g,.3mf"'+(GU.busy?' disabled':'')+'><b>'+(GU.busy?'파일 분석 중':'G-code 파일을 여기로 끌어다 놓기')+'</b>'+(GU.busy?'<span>용량이 크면 몇 초 소요</span>':'<span class="key go">파일 선택</span><span>.gcode · .gcode.3mf · 120MB 이하</span>')+'</label>'+
+      (GU.err?'<p class="gu-err" role="alert">'+esc(GU.err)+'</p>':'')+
+      '<p class="note">파일은 이 브라우저 안에서만 분석. 서버로 전송하지 않음.</p>';
+  }else{
+    var s=d.settings,got=KEYS.filter(function(k){return s[k]!=null;}),miss=KEYS.filter(function(k){return s[k]==null;});
+    h+='<div class="gu-file"><b>'+esc(d.file)+'</b><button type="button" class="key sm ghost" data-gu="again">다른 파일</button></div>'+(d.plates>1?'<p class="note">플레이트 '+d.plates+'개 중 첫 번째만 분석.</p>':'')+
+      '<div class="gu-grid"><div class="gu-view"><canvas id="guCv" role="img" aria-label="업로드한 G-code의 레이어 미리보기"></canvas><div class="gu-sl"><input type="range" id="guLayer" min="0" max="'+(d.layers.length-1)+'" value="'+GU.layer+'" aria-label="레이어 선택"><span class="num" id="guLn"></span></div></div>'+
+      '<div class="gu-info"><p class="lbl">파일에서 읽은 값</p><dl class="gu-dl">'+
+        [['크기',d.W+' × '+d.D+' × '+d.H+'mm'],['레이어',d.layers.length+'개'],['출력 시간',fmtTime(d.timeMin)+(d.timeGuess?' (단순 계산)':'')],['소재',r1(d.grams)+'g'+(d.gramsGuess?' (PLA 기준 계산)':'')],['장비',[d.printer||'기록 없음',d.nozzle?'노즐 '+d.nozzle+'mm':'',d.material].filter(Boolean).join(' · ')]].concat(got.map(function(k){return [LABEL[k],fmtVal(k,s[k])];})).map(function(f){return '<div><dt>'+esc(f[0])+'</dt><dd class="num">'+esc(f[1])+'</dd></div>';}).join('')+'</dl>'+
+        (miss.length?'<p class="note">파일에 기록 없어 기본값 적용: '+miss.map(function(k){return LABEL[k];}).join(' · ')+'</p>':'')+'</div></div>'+
+      '<fieldset class="gu-cats"><legend class="lbl">어떤 문제가 있었는지 선택</legend>'+GU_CATS.map(function(c){return '<button type="button" data-gucat="'+c[0]+'" aria-pressed="'+(GU.cat===c[0])+'">'+c[1]+'</button>';}).join('')+'</fieldset>'+
+      '<div class="exp-f"><label for="guText">직접 설명 (선택)</label><input class="inp" id="guText" maxlength="200" placeholder="예: 고리 부분이 자꾸 부러짐"></div>'+
+      '<div class="acts"><button type="button" class="key go" data-gu="start">이 파일로 AI 제안 받기</button><span class="note" id="guNote"></span></div>';
+  }
+  $('guModal').innerHTML='<div class="exp-box gu-box" role="dialog" aria-modal="true" aria-labelledby="guTitle">'+h+'</div>';
+  if(d)guLayer(GU.layer);var f=d?$('guModal').querySelector('[data-gucat]'):$('guFile');if(f&&!GU.busy)f.focus({preventScroll:true});
+}
+function guLayer(i){GU.layer=i;var d=GU.data,l=d.layers[i];$('guLn').textContent='레이어 '+(i+1)+' / '+d.layers.length+' · 높이 '+(l.z||0).toFixed(2)+'mm';guDraw($('guCv'),i);}
+function guRead(f){
+  if(!f||GU.busy)return;GU.err='';GU.data=null;var tk=++GU.token,done=function(){return tk!==GU.token;};
+  if(!/\.(gcode|gco|g|3mf)$/i.test(f.name)){GU.err=/\.bgcode$/i.test(f.name)?'이진 G-code(.bgcode) 미지원. 슬라이서에서 일반 .gcode로 내보낸 파일 필요.':'지원하지 않는 파일 형식. .gcode 또는 .gcode.3mf 파일 필요.';guRender();return;}
+  if(f.size>GU_MAX){GU.err='파일 용량 초과(120MB 이하).';guRender();return;}
+  GU.busy=true;guRender();
+  var src=/\.3mf$/i.test(f.name)?f.arrayBuffer().then(guUnzip):f.text().then(function(t){return {text:t,plates:1};});
+  src.then(function(o){return new Promise(function(ok){setTimeout(function(){ok(o);},30);});}).then(function(o){if(done())return;var d=guParse(o.text,f.name,o.plates);GU.busy=false;GU.data=d;GU.layer=Math.min(d.layers.length-1,Math.floor(d.layers.length/2));guRender();bus({t:'ev',kind:'참여자',detail:'문제 G-code 업로드: '+f.name});})
+    .catch(function(e){if(done())return;GU.busy=false;GU.err=/[가-힣]/.test(e&&e.message||'')?e.message:'파일 읽기 실패. 다른 파일로 재시도 요망.';guRender();});
+}
+function guStart(){
+  var d=GU.data;if(!d)return;var tx=$('guText').value.trim(),c=GU_CATS.filter(function(x){return x[0]===GU.cat;})[0];
+  if(!tx&&!c){$('guNote').textContent='문제 유형을 고르거나 직접 설명 입력 요망.';$('guModal').querySelector('[data-gucat]').focus();return;}
+  if(S.slice.status==='thinking'||S.mod.status==='thinking')stopReq();
+  var mt=d.material.toUpperCase(),mat=/^PLA/.test(mt)?'PLA':/^PETG/.test(mt)?'PETG':/^ABS/.test(mt)?'ABS':/^TPU/.test(mt)?'TPU':d.material||'PLA',dim=d.W+' × '+d.D+' × '+d.H+'mm',vol=Math.max(1,d.grams/1.24*1000);
+  S.profile={printer:d.printer||'Bambu Lab A1',nozzle:d.nozzle||'0.4',material:mat};
+  /* overhang: G-code만으로는 알 수 없어 '없음'으로 단정하지 않도록 작은 값을 둔다 */
+  S.model={kind:'gcode',W:d.W,D:d.D,H:d.H,vol:vol,area:0,minWall:1,overhang:0.01,file:d.file,shape:'업로드한 G-code 「'+d.file+'」, 출력 크기 '+dim+', 레이어 '+d.layers.length+'개, 서포트 경로 '+(d.support?'있음':'없음')+', 원본 형상 정보 없음',
+    facts:[['파일',d.file],['크기',dim],['레이어',d.layers.length+'개'],['출력 시간 · 소재',fmtTime(d.timeMin)+' · '+r1(d.grams)+'g']]};
+  S.modelHist=[{label:d.file,model:copy(S.model)}];S.settings=fillDef(Object.assign({},STD,d.settings));S.base={timeMin:Math.max(1,Math.round(d.timeMin)),grams:Math.max(0.1,r1(d.grams)),vol:vol};
+  S.unit='slice';S.err=null;S.jobName=d.file;S.jobCat=c?c[0]:'';S.slice={status:'idle',proposal:null,picked:null,undo:null};S.mod={status:'idle',proposal:null,preview:null};S.gcLast=null;
+  GU.live=d;$('guModal').hidden=true;openMenu(false);
+  say('ai','사령관님, 업로드하신 「'+d.file+'」 파일을 분석했습니다. 크기 '+dim+', 레이어 '+d.layers.length+'개입니다. 말씀하신 문제를 기준으로 변경안을 작성하겠습니다.','slice');
+  save();syncLeft();setView('keyring');render();$('goal').value='';send(tx||c[2]);
+}
+$('guModal').addEventListener('click',function(e){
+  if(e.target===this){guClose();return;}
+  var b=e.target.closest('button');if(!b)return;var a=b.dataset.gu;
+  if(a==='close')guClose();else if(a==='again'){GU.data=null;GU.err='';GU.cat='';guRender();}else if(a==='start')guStart();
+  else if(b.dataset.gucat){GU.cat=GU.cat===b.dataset.gucat?'':b.dataset.gucat;this.querySelectorAll('[data-gucat]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.gucat===GU.cat);});$('guNote').textContent='';}
+});
+$('guModal').addEventListener('change',function(e){if(e.target.id==='guFile')guRead(e.target.files[0]);});
+$('guModal').addEventListener('input',function(e){if(e.target.id==='guLayer')guLayer(+e.target.value);});
+$('guModal').addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();guClose();return;}
+  if(e.key==='Enter'&&e.target.id==='guText'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();guStart();return;}
+  if(e.key==='Tab'){var f=Array.prototype.filter.call(this.querySelectorAll('button,input'),function(x){return !x.disabled;});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+});
+['dragenter','dragover','dragleave','drop'].forEach(function(n){$('guModal').addEventListener(n,function(e){e.preventDefault();var z=$('guDrop');if(z)z.classList.toggle('over',n==='dragenter'||n==='dragover');if(n==='drop'&&z&&e.dataTransfer.files.length)guRead(e.dataTransfer.files[0]);});});
+document.addEventListener('click',function(e){if(e.target.closest('[data-guopen]'))guOpen();});
+window.addEventListener('resize',function(){if(!$('guModal').hidden&&GU.data)guDraw($('guCv'),GU.layer);});
+
 /* ---------- 고수 팁: 한국 3D프린팅 커뮤니티 말투로 슬라이싱 기능 설명 ---------- */
 var TIPS={
  layerHeight:{t:'레이어 높이',re:/레이어 ?높이|층 ?높이|적층 ?높이|레이어 두께/,s:'한 층을 얼마나 두껍게 쌓냐임. 0.2가 국룰 기본값.',up:'올리면(0.28) 빨리 뽑히는 대신 층 결이랑 곡면 계단이 대놓고 보임.',dn:'내리면(0.12~0.16) 표면 매끈해지고 작은 글자도 살아나는데, 층 수가 늘어서 시간 꽤 먹음.',w:'곡면 계단 거슬리거나 글씨 뭉개질 때 제일 먼저 만지는 값.',c:'0.08 같은 극단값은 시간 폭탄임. 시간 조건 있으면 적응형 레이어 높이 같이 보셈.'},
@@ -2270,8 +2467,9 @@ function renderProposal(){
       var wn=pa.querySelector('.warnbox .note');if(wn)wn.textContent='값은 아래 「설정값 수정」 표에서 바로 고칠 수 있음. 고친 값 기준으로 시간 · 소재량 재계산.';})();
     var has=function(k){return o.changes.some(function(c){return c.key===k;});},img=has('orient')?RES.orient:(has('wallLoops')||has('infill'))?RES.wall:null;
     var pv=S.model.kind?previewSvg(base.settings,o.after,nOf(o)):'';
-    var vc=document.querySelector('.fr-bot .vcol');if(vc)vc.classList.toggle('pv-on',!!pv);$('gcrow').hidden=false;
-    if(pv)$('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b></div><div class="pv">'+pv+'</div>';
+    var vc=document.querySelector('.fr-bot .vcol');if(vc)vc.classList.toggle('pv-on',!!pv);$('gcrow').hidden=S.model.kind==='gcode';
+    if(S.model.kind==='gcode'){$('pimg').innerHTML='<div class="ph"><b>업로드한 G-code</b></div>'+(GU.live?'<div class="gu-pv"><canvas id="pgc" role="img" aria-label="업로드 파일의 첫 레이어"></canvas><p class="note">첫 레이어 · 변경안의 결과 그림은 원본 모델이 없어 표시 불가</p></div>':'<div class="none">새로고침으로 경로 미리보기 해제됨. 파일 재업로드 시 표시.</div>');if(GU.live){GU.data=GU.live;guDraw($('pgc'),0);}}
+    else if(pv)$('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b></div><div class="pv">'+pv+'</div>';
     else $('pimg').innerHTML='<div class="ph"><b>결과 미리보기</b><span>제안 '+nOf(o)+'</span></div>'+(img?'<img src="'+img+'" alt="제안 '+nOf(o)+'로 출력했을 때의 모습">':'<div class="none">본 제안의 결과 이미지 없음. 벽 · 인필 · 출력 방향 변경만 준비됨.</div>');
   }  /* modeling proposal */
   var M=S.mod.proposal;
@@ -2412,6 +2610,7 @@ function pvTag(s){
 function drawKind(r){
   var m=S.model,s=S.settings,w=r.width,h=r.height,cx=w/2,cy=h/2;
   ctx.lineWidth=1;ctx.textAlign='center';ctx.font='12px "IBM Plex Mono", monospace';
+  if(m.kind==='gcode'){var gd=GU.live;if(gd){GU.data=gd;var mid=gd.layers.length>>1;guPaint(ctx,w,h-26,mid);}ctx.fillStyle='#A5ADCE';ctx.textAlign='center';ctx.fillText(gd?'레이어 '+(mid+1)+' / '+gd.layers.length+' · 위에서 본 경로':'새로고침으로 경로 미리보기 해제됨',cx,h-10);return;}
   if(m.kind==='sphere'){
     var R=Math.max(14,Math.min(w*0.3,(h-44)*0.4)),st=Math.max(2,Math.min(12,s.layerHeight*R/(m.D/2)*6));
     if(s.support!=='none'){ctx.strokeStyle='rgba(140,147,174,.55)';for(var x=-R*0.8;x<=R*0.8;x+=(s.support==='tree'?R*0.4:8)){var dy=Math.sqrt(Math.max(0,R*R-x*x));ctx.beginPath();ctx.moveTo(cx+(s.support==='tree'?0:x),cy+R+14);ctx.lineTo(cx+x,cy+dy);ctx.stroke();}}
@@ -2506,7 +2705,7 @@ $('micBtn').addEventListener('click',function(){
     rec.start();setMic(true);sayNote('인식 내용은 입력칸에 표시됨. 발화 종료 후 「제안 제출」 선택 요망.');
   }catch(err){rec=null;setMic(false);sayNote('현재 보기에서 음성 입력 불가. 입력칸에 직접 입력 요망.');}
 });
-function render(){renderRoster();renderLog();renderProposal();renderInput();renderFacts();drawModel();renderLearn();var sc=$('chScroll');sc.scrollTop=sc.scrollHeight;}
+function render(){renderRoster();renderLog();renderProposal();renderInput();renderFacts();drawModel();renderLearn();var sc=$('chScroll');sc.scrollTop=S.msgs.length?sc.scrollHeight:0;}
 
 /* ---------- events ---------- */
 $('form').addEventListener('submit',function(e){e.preventDefault();var v=$('goal').value;if(v.trim()){$('goal').value='';send(v);}});
