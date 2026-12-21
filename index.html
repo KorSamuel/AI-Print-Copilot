@@ -592,6 +592,12 @@ body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 .ln-opt:hover:not([disabled]){border-color:#7FD0FF}.ln-opt.ok{border-color:#68BC37;background:rgba(104,188,55,.15)}.ln-opt.ng{border-color:#e5534b;background:rgba(229,83,75,.12)}
 .ln-qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ln-qopts .ln-opt{margin:0}
 .ln-fb{margin-top:10px;padding:8px 10px;font-size:13px;line-height:1.6}.ln-fb.ok{border-left:3px solid #68BC37;color:#d9f2cc}.ln-fb.ng{border-left:3px solid #e5534b;color:#f6d3d0}
+.ln-imgbtn{margin:0 0 10px}
+.ln-fig{margin:0 0 12px;width:min(340px,100%)}.ln-fig img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#0f1d29;border:1px solid #2d5b7a}
+.ln-fig figcaption{margin-top:6px;font-size:13px;line-height:1.5;color:#cfe0ea}.ln-fig small{display:block;font-size:11px;color:#9fb8c8}
+.ln-qwrap.on{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:4px 18px;align-items:start}.ln-qwrap.on .ln-fig{margin:0}
+.ln-qwrap.on .ln-qopts{grid-template-columns:1fr}
+@media (max-width:760px){.ln-qwrap.on{grid-template-columns:1fr;gap:12px}}
 .ln-done{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid #68BC37;color:#d9f2cc}
 .ln-mes{display:flex;flex-direction:column;gap:4px}
 .ln-me{display:grid;grid-template-columns:150px 160px 110px 1fr;align-items:center;gap:10px;font-size:13px;color:#cfe0ea;padding:3px 0;border-bottom:1px solid #16293a}
@@ -2357,6 +2363,10 @@ function lPath(k){var m=fbMap()[k]||{};return (m.tab?m.tab+' › ':'')+(m.grp&&m
 function lMark(k,ok){lInit();var r=S.learnM[k]||(S.learnM[k]={ok:0,n:0,streak:0});r.n++;if(ok){r.ok++;r.streak++;}else r.streak=0;lsave();}
 function lLevel(k){lInit();var r=S.learnM[k];if(!r||!r.n)return 0;return r.streak>=2?3:r.ok>=1?2:1;}
 function lShuffle(a,seed){var x=a.slice(),h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;for(var j=x.length-1;j>0;j--){h=(h*1103515245+12345)>>>0;var r=h%(j+1),t=x[j];x[j]=x[r];x[r]=t;}return x;}
+/* 문제 이미지 (ChatGPT 생성 · img/quiz) · 설명은 정답 설정 이름을 말하지 않고 보이는 증상만 적는다 */
+var LIMG={layerHeight:'둥근 윗면에 층 계단이 굵게 드러난 모습',wallSpeed:'모서리 옆 벽면에 물결무늬가 번진 모습',infill:'윗면이 꺼지고 구멍이 나 속이 비쳐 보이는 모습',wallLoops:'얇은 고리가 끊어진 키링',support:'허공에 뜬 갓 아래쪽이 처지고 실이 늘어진 모습',wallGen:'가는 글자 획이 군데군데 끊긴 이름표',lineWidth:'글자가 두껍게 번져 서로 붙은 모습',xyHole:'축이 구멍에 들어가지 않고 걸린 모습',elefant:'바닥 테두리만 바깥으로 퍼져 나온 모습',nozzleTemp:'두 기둥 사이에 거미줄 같은 실이 늘어진 모습',brim:'바닥이 좁은 출력물이 넘어져 필라멘트가 엉킨 모습',firstSpeed:'첫 층의 선이 울고 한쪽이 말려 올라온 모습',bedTemp:'첫 층이 바닥에 붙지 않고 노즐에 끌려다니는 모습',bedLevel:'첫 층의 한쪽은 잘 붙고 반대쪽은 선이 따로 노는 모습',orient:'세워서 뽑은 부품이 층을 따라 갈라진 모습'};
+function lImgBtn(id,k,on){return LIMG[k]?'<button type="button" class="key sm ln-imgbtn" data-ln="img" data-v="'+id+'" data-k="'+k+'" aria-expanded="'+(!!on)+'">'+(on?'이미지 닫기':'이미지 보기')+'</button>':'';}
+function lFig(k){return '<figure class="ln-fig"><img src="img/quiz/'+k+'.webp" width="520" height="520" alt="'+esc(LIMG[k])+'" onerror="this.hidden=true;this.nextElementSibling.textContent=\'이미지를 불러오지 못함. 새로고침 후 다시 시도 요망.\'"><figcaption>'+esc(LIMG[k])+'<small>AI 생성 예시 이미지 · 실제 출력 사진 아님</small></figcaption></figure>';}
 function lCase(){var P=S.slice.proposal;if(!P||S.slice.status==='off'||!P.options||!P.options.length)return null;var o=P.options[0];return {goal:P.goal,keys:o.changes.map(function(c){return c.key;}),o:o};}
 function renderLearn(){
   var el=$('learn');if(!el)return;var L=S.learn||(S.learn={});
@@ -2390,7 +2400,7 @@ function lCaseHtml(L){
     h+='<p class="ln-q">바꾼 설정이 <b>왜</b> 효과가 있는지 확인.</p>'+qs.map(function(k){var x=TIPS[k],to=(C.o.changes.filter(function(c){return c.key===k;})[0]||{}).to,cur=gv(S.settings,k);
       var opts=lShuffle([{t:x.up,v:'up'},{t:x.dn,v:'dn'}],k+C.goal),a=L.qa[k];if(a){done++;}
       var ans=lDir(k,C);if(a&&a===ans)right++;
-      return '<div class="ln-quiz"><p><b>'+esc(x.t)+'</b>을(를) 이번처럼 '+(ans==='up'?'올리거나 켜면':'내리거나 끄면')+' 어떻게 될까?</p>'+opts.map(function(op){var cls=a?(op.v===ans?' ok':op.v===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qa" data-k="'+k+'" data-v="'+op.v+'"'+(a?' disabled':'')+'>'+esc(op.t)+'</button>';}).join('')+
+      return '<div class="ln-quiz"><p><b>'+esc(x.t)+'</b>을(를) 이번처럼 '+(ans==='up'?'올리거나 켜면':'내리거나 끄면')+' 어떻게 될까?</p>'+lImgBtn('qa',k,L.imgs&&L.imgs[k])+(L.imgs&&L.imgs[k]?'<p class="note">이 설정을 만져야 하는 대표 증상</p>'+lFig(k):'')+opts.map(function(op){var cls=a?(op.v===ans?' ok':op.v===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qa" data-k="'+k+'" data-v="'+op.v+'"'+(a?' disabled':'')+'>'+esc(op.t)+'</button>';}).join('')+
         (a?'<p class="ln-fb '+(a===ans?'ok':'ng')+'">'+(a===ans?'정답. ':'아쉬움. ')+esc(x.w?'이럴 때 만짐: '+x.w:'')+(x.c?' · '+x.c:'')+'</p>':'')+'</div>';}).join('')+
       (done===qs.length?'<div class="ln-done"><b>이번 문제 학습 끝</b> · 퀴즈 '+right+'/'+qs.length+' · 다음엔 이 문제를 AI 없이 Bambu Studio에서 바로 고쳐 보기.<button type="button" class="key" data-ln="restart">처음부터 다시</button></div>':'');
   }
@@ -2406,13 +2416,15 @@ function lRow(k,cls,tag,C){var x=TIPS[k]||{},c=C.o.changes.filter(function(q){re
 function lQuizHtml(L){
   var ks=KEYS.filter(function(k){return TIPS[k]&&TIPS[k].w;});if(L.qk==null||ks.indexOf(L.qk)<0)L.qk=ks[Math.floor(Math.random()*ks.length)];
   var k=L.qk,x=TIPS[k],others=lShuffle(ks.filter(function(q){return q!==k;}),k+(L.qn||0)).slice(0,3),opts=lShuffle(others.concat([k]),'q'+k+(L.qn||0)),a=L.qans;
-  return '<p class="ln-q">증상 · <b>「'+esc(x.w)+'」</b><br>이럴 때 먼저 만지는 설정은?</p><div class="ln-qopts">'+opts.map(function(q){var cls=a?(q===k?' ok':q===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qans" data-v="'+q+'"'+(a?' disabled':'')+'>'+esc(LABEL[q])+'</button>';}).join('')+'</div>'+
+  return '<p class="ln-q">증상 · <b>「'+esc(x.w)+'」</b><br>이럴 때 먼저 만지는 설정은?</p>'+lImgBtn('quiz',k,L.imgOn)+'<div class="ln-qwrap'+(L.imgOn?' on':'')+'">'+(L.imgOn?lFig(k):'')+'<div class="ln-qopts">'+opts.map(function(q){var cls=a?(q===k?' ok':q===a?' ng':''):'';return '<button type="button" class="ln-opt'+cls+'" data-ln="qans" data-v="'+q+'"'+(a?' disabled':'')+'>'+esc(LABEL[q])+'</button>';}).join('')+'</div></div>'+
     (a?'<div class="ln-fb '+(a===k?'ok':'ng')+'">'+(a===k?'정답!':'정답은 「'+esc(LABEL[k])+'」')+'<br>'+esc(x.s)+(x.c?' · '+esc(x.c):'')+'<br><span class="note">Bambu Studio 위치: '+esc(lPath(k))+'</span></div><div class="ln-acts"><button type="button" class="key go" data-ln="qnext">다음 문제</button></div>':'');
 }
 function lMeHtml(){lInit();var rows=KEYS.map(function(k){var r=S.learnM[k]||{ok:0,n:0,streak:0},lv=lLevel(k);return '<div class="ln-me lv'+lv+'"><b>'+esc(LABEL[k])+'</b><span class="ln-bar"><i style="width:'+(lv*33.4)+'%"></i></span><span class="num">'+['아직','배우는 중','익숙','숙달'][lv]+' · '+r.ok+'/'+r.n+'</span><span class="note">'+esc(lPath(k))+'</span></div>';}).join('');
   var m=KEYS.filter(function(k){return lLevel(k)===3;}).length;return '<p class="ln-q">숙달한 설정 <b>'+m+'</b> / '+KEYS.length+'개 · 2번 연속 맞히면 숙달</p><div class="ln-mes">'+rows+'</div><div class="ln-acts"><button type="button" class="key" data-ln="reset">기록 초기화</button></div>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ln]');if(!b||b.tagName==='INPUT')return;var L=S.learn||(S.learn={}),a=b.dataset.ln;
   if(a==='toggle'){S.learnOpen=!S.learnOpen;bus({t:'ev',kind:'참여자',detail:'슬라이싱 학습하기 '+(S.learnOpen?'열기':'닫기')});renderLearn();if(S.learnOpen)$('learn').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(a==='img'){var ik=b.dataset.k,iv=b.dataset.v,io;if(iv==='quiz')io=L.imgOn=!L.imgOn;else{L.imgs=L.imgs||{};io=L.imgs[ik]=!L.imgs[ik];}
+    bus({t:'ev',kind:'참여자',detail:'학습 이미지 '+(io?'보기':'닫기')+': '+ik});renderLearn();var ib=document.querySelector('[data-ln="img"][data-v="'+iv+'"][data-k="'+ik+'"]');if(ib)ib.focus({preventScroll:true});return;}
   if(a==='tab'){L.tab=b.dataset.v;}
   else if(a==='submit'){L.step=2;var C=lCase();if(C){C.keys.forEach(function(k){lMark(k,!!L.pick[k]);});KEYS.forEach(function(k){if(L.pick[k]&&C.keys.indexOf(k)<0)lMark(k,false);});}bus({t:'ev',kind:'참여자',detail:'학습: 예측 제출 '+Object.keys(L.pick).filter(function(k){return L.pick[k];}).join(',')});}
   else if(a==='step'){L.step=Number(b.dataset.v);}
